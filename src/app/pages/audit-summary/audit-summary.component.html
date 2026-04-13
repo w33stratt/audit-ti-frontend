@@ -1,0 +1,343 @@
+<div class="flex flex-col min-h-screen">
+    <div class="flex-1">
+        <app-headerbar></app-headerbar>
+
+        <div class="p-5 grid grid-cols-1">
+            <div class="flex gap-[30px] pb-5 overflow-x-auto scrollbar-horizontal">
+                <app-card-audit title="Audit Status">
+                    <app-card-item *ngFor="let statusItem of auditSummaryDashboard.arrayStatuses; let i = index"
+                        [title]="statusItem.name"
+                        [data]="statusItem.total"
+                        auditType="Summary"
+                        [src]="statusItem.icon"
+                        [alt]="statusItem.name + ' Icon'"
+                        [bgColor]="statusItem.color"
+                    >
+                    </app-card-item>
+                </app-card-audit>
+                <app-card-audit title="Performance">
+                    <app-card-item
+                        *ngIf="auditSummaryDashboard.calculationStatus"
+                        title="On Track"
+                        [data]="auditSummaryDashboard.calculationStatus.onTrack"
+                        src="../../../assets/icons/shuffle.svg"
+                        alt="On Track"
+                        bgColor="#eab308"
+                    >
+                    </app-card-item>
+                    <app-card-item
+                        *ngIf="auditSummaryDashboard.calculationStatus"
+                        title="Over Due"
+                        [data]="auditSummaryDashboard.calculationStatus.overDue"
+                        src="../../../assets/icons/exclamation.svg"
+                        alt="Over Due"
+                        bgColor="#dc2626"
+                    >
+                    </app-card-item>
+                    <app-card-item
+                        *ngIf="auditSummaryDashboard.calculationStatus"
+                        title="Finish"
+                        [data]="auditSummaryDashboard.calculationStatus.finish"
+                        src="../../../assets/icons/flag.svg"
+                        alt="Finish"
+                        bgColor="#10b981"
+                    >
+                    </app-card-item>
+                </app-card-audit>
+                <app-card-chart
+                    title="Audit Category"
+                    subtitle="Based on category"
+                >
+                    <div class="flex items-center">
+                        <app-pie-chart
+                            [data]="auditSummaryDashboard.chart"
+                        >
+                        </app-pie-chart>
+                    </div>
+                </app-card-chart>
+            </div>
+        </div>
+
+        <div class="px-5">
+            <div class="bg-white w-full shadow shadow-neutral-300 rounded-md px-5 pb-2 flex flex-col gap-2.5">
+                <div class="py-5 flex justify-between items-center">
+                    <div class="text-xl font-bold">Audit Summary</div>
+                    <div class="flex gap-3 items-center">
+                        <app-search
+                            [filterList]="filterList"
+                            [paginationForm]="paginationForm"
+                            (getDataEvent)="getAuditSummaryData($event)"
+                        >
+                        </app-search>
+
+                        <button *ngIf="role === 'SUPERVISOR'" routerLink="create" class="bg-sky-600 text-white px-5 h-11 rounded-md hover:bg-sky-500">
+                            <fa-icon [icon]="faPlus"></fa-icon>
+                            Add Summary
+                        </button>
+
+                        <app-toggle-my-project
+                            [abstractControl]="myProjectStatus"
+                        >
+                        </app-toggle-my-project>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1">
+                    <div class="relative overflow-x-auto mb-5 scrollbar-horizontal">
+                        <table class="w-full text-sm text-left text-gray-500">
+                            <thead class="text-xs text-gray-700 uppercase bg-[#F5F5F5]">
+                                <tr class="border-b-2">
+                                    <th nowrap="nowrap" scope="col" class="px-6 py-3 border w-0">
+                                        NO
+                                    </th>
+                                    <th nowrap="nowrap" scope="col" class="px-6 py-3 border">
+                                        YEAR
+                                        <span class="space-x-2 ml-6">
+                                            <fa-icon (click)="onSorting('year', 'desc')" [ngClass]="{ 'text-green-500': fieldNameActive === 'year-desc' }" [icon]="faArrowDown" class="cursor-pointer"></fa-icon>
+                                            <fa-icon (click)="onSorting('year', 'asc')" [ngClass]="{ 'text-green-500': fieldNameActive === 'year-asc' }" [icon]="faArrowUp" class="cursor-pointer"></fa-icon>
+                                        </span>
+                                    </th>
+                                    <th nowrap="nowrap" scope="col" class="px-6 py-3 border">
+                                        NO SURAT TUGAS
+                                        <span class="space-x-2 ml-6">
+                                            <fa-icon (click)="onSorting('noSuratTugas', 'desc')" [ngClass]="{ 'text-green-500': fieldNameActive === 'noSuratTugas-desc' }" [icon]="faArrowDown" class="cursor-pointer"></fa-icon>
+                                            <fa-icon (click)="onSorting('noSuratTugas', 'asc')" [ngClass]="{ 'text-green-500': fieldNameActive === 'noSuratTugas-asc' }" [icon]="faArrowUp" class="cursor-pointer"></fa-icon>
+                                        </span>
+                                    </th>
+                                    <th nowrap="nowrap" scope="col" class="px-6 py-3 border min-w-[300px]">
+                                        SUBJECT
+                                        <span class="space-x-2 ml-6">
+                                            <fa-icon (click)="onSorting('subject', 'desc')" [ngClass]="{ 'text-green-500': fieldNameActive === 'subject-desc' }" [icon]="faArrowDown" class="cursor-pointer"></fa-icon>
+                                            <fa-icon (click)="onSorting('subject', 'asc')" [ngClass]="{ 'text-green-500': fieldNameActive === 'subject-asc' }" [icon]="faArrowUp" class="cursor-pointer"></fa-icon>
+                                        </span>
+                                    </th>
+                                    <th nowrap="nowrap" scope="col" class="px-6 py-3 border">
+                                        AUDITEE
+                                        <span class="space-x-2 ml-6">
+                                            <fa-icon (click)="onSorting('auditeeUnit', 'desc')" [ngClass]="{ 'text-green-500': fieldNameActive === 'auditeeUnit-desc' }" [icon]="faArrowDown" class="cursor-pointer"></fa-icon>
+                                            <fa-icon (click)="onSorting('auditeeUnit', 'asc')" [ngClass]="{ 'text-green-500': fieldNameActive === 'auditeeUnit-asc' }" [icon]="faArrowUp" class="cursor-pointer"></fa-icon>
+                                        </span>
+                                    </th>
+                                    <th nowrap="nowrap" scope="col" class="px-6 py-3 border">
+                                        CATEGORY
+                                        <span class="space-x-2 ml-6">
+                                            <fa-icon (click)="onSorting('category name', 'desc')" [ngClass]="{ 'text-green-500': fieldNameActive === 'category name-desc' }" [icon]="faArrowDown" class="cursor-pointer"></fa-icon>
+                                            <fa-icon (click)="onSorting('category name', 'asc')" [ngClass]="{ 'text-green-500': fieldNameActive === 'category name-asc' }" [icon]="faArrowUp" class="cursor-pointer"></fa-icon>
+                                        </span>
+                                    </th>
+                                    <th nowrap="nowrap" scope="col" class="px-6 py-3 border">
+                                        STATUS
+                                        <span class="space-x-2 ml-6">
+                                            <fa-icon (click)="onSorting('status name', 'desc')" [ngClass]="{ 'text-green-500': fieldNameActive === 'status name-desc' }" [icon]="faArrowDown" class="cursor-pointer"></fa-icon>
+                                            <fa-icon (click)="onSorting('status name', 'asc')" [ngClass]="{ 'text-green-500': fieldNameActive === 'status name-asc' }" [icon]="faArrowUp" class="cursor-pointer"></fa-icon>
+                                        </span>
+                                    </th>
+                                    <th nowrap="nowrap" scope="col" class="px-6 py-3 border">
+                                        TYPE
+                                        <span class="space-x-2 ml-6">
+                                            <fa-icon (click)="onSorting('type', 'desc')" [ngClass]="{ 'text-green-500': fieldNameActive === 'type-desc' }" [icon]="faArrowDown" class="cursor-pointer"></fa-icon>
+                                            <fa-icon (click)="onSorting('type', 'asc')" [ngClass]="{ 'text-green-500': fieldNameActive === 'type-asc' }" [icon]="faArrowUp" class="cursor-pointer"></fa-icon>
+                                        </span>
+                                    </th>
+                                    <th nowrap="nowrap" scope="col" class="px-6 py-3 border">
+                                        SUPERVISOR
+                                        <span class="space-x-2 ml-6">
+                                            <fa-icon (click)="onSorting('supervisor', 'desc')" [ngClass]="{ 'text-green-500': fieldNameActive === 'supervisor-desc' }" [icon]="faArrowDown" class="cursor-pointer"></fa-icon>
+                                            <fa-icon (click)="onSorting('supervisor', 'asc')" [ngClass]="{ 'text-green-500': fieldNameActive === 'supervisor-asc' }" [icon]="faArrowUp" class="cursor-pointer"></fa-icon>
+                                        </span>
+                                    </th>
+                                    <th nowrap="nowrap" scope="col" class="px-6 py-3 border">
+                                        TEAM LEAD
+                                        <span class="space-x-2 ml-6">
+                                            <fa-icon (click)="onSorting('leader', 'desc')" [ngClass]="{ 'text-green-500': fieldNameActive === 'leader-desc' }" [icon]="faArrowDown" class="cursor-pointer"></fa-icon>
+                                            <fa-icon (click)="onSorting('leader', 'asc')" [ngClass]="{ 'text-green-500': fieldNameActive === 'leader-asc' }" [icon]="faArrowUp" class="cursor-pointer"></fa-icon>
+                                        </span>
+                                    </th>
+                                    <th nowrap="nowrap" scope="col" class="px-6 py-3 border">
+                                        TEAM MEMBER
+                                        <span class="space-x-2 ml-6">
+                                            <fa-icon (click)="onSorting('member', 'desc')" [ngClass]="{ 'text-green-500': fieldNameActive === 'member-desc' }" [icon]="faArrowDown" class="cursor-pointer"></fa-icon>
+                                            <fa-icon (click)="onSorting('member', 'asc')" [ngClass]="{ 'text-green-500': fieldNameActive === 'member-asc' }" [icon]="faArrowUp" class="cursor-pointer"></fa-icon>
+                                        </span>
+                                    </th>
+                                    <th nowrap="nowrap" scope="col" class="px-6 py-3 border">
+                                        PLAN START
+                                        <span class="space-x-2 ml-6">
+                                            <fa-icon (click)="onSorting('planStart', 'desc')" [ngClass]="{ 'text-green-500': fieldNameActive === 'planStart-desc' }" [icon]="faArrowDown" class="cursor-pointer"></fa-icon>
+                                            <fa-icon (click)="onSorting('planStart', 'asc')" [ngClass]="{ 'text-green-500': fieldNameActive === 'planStart-asc' }" [icon]="faArrowUp" class="cursor-pointer"></fa-icon>
+                                        </span>
+                                    </th>
+                                    <th nowrap="nowrap" scope="col" class="px-6 py-3 border">
+                                        PLAN FINISH
+                                        <span class="space-x-2 ml-6">
+                                            <fa-icon (click)="onSorting('planEnd', 'desc')" [ngClass]="{ 'text-green-500': fieldNameActive === 'planEnd-desc' }" [icon]="faArrowDown" class="cursor-pointer"></fa-icon>
+                                            <fa-icon (click)="onSorting('planEnd', 'asc')" [ngClass]="{ 'text-green-500': fieldNameActive === 'planEnd-asc' }" [icon]="faArrowUp" class="cursor-pointer"></fa-icon>
+                                        </span>
+                                    </th>
+                                    <th nowrap="nowrap" scope="col" class="px-6 py-3 border">
+                                        ACTUAL START
+                                        <span class="space-x-2 ml-6">
+                                            <fa-icon (click)="onSorting('actualStart', 'desc')" [ngClass]="{ 'text-green-500': fieldNameActive === 'actualStart-desc' }" [icon]="faArrowDown" class="cursor-pointer"></fa-icon>
+                                            <fa-icon (click)="onSorting('actualStart', 'asc')" [ngClass]="{ 'text-green-500': fieldNameActive === 'actualStart-asc' }" [icon]="faArrowUp" class="cursor-pointer"></fa-icon>
+                                        </span>
+                                    </th>
+                                    <th nowrap="nowrap" scope="col" class="px-6 py-3 border">
+                                        ACTUAL FINISH
+                                        <span class="space-x-2 ml-6">
+                                            <fa-icon (click)="onSorting('actualFinish', 'desc')" [ngClass]="{ 'text-green-500': fieldNameActive === 'actualFinish-desc' }" [icon]="faArrowDown" class="cursor-pointer"></fa-icon>
+                                            <fa-icon (click)="onSorting('actualFinish', 'asc')" [ngClass]="{ 'text-green-500': fieldNameActive === 'actualFinish-asc' }" [icon]="faArrowUp" class="cursor-pointer"></fa-icon>
+                                        </span>
+                                    </th>
+                                    <th nowrap="nowrap" scope="col" class="px-6 py-3 border w-0">
+                                        ACTIONS
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr *ngIf="auditSummaryData?.length === 0">
+                                    <td class="px-6 py-4 text-center" colspan="16">
+                                        No data
+                                    </td>
+                                </tr>
+                                <tr *ngFor="let auditSummaryItem of auditSummaryData; let i = index" class="bg-white border-b-2">
+                                    <td class="px-6 py-4">
+                                        {{ rowsPerPage * (meta.currentPage - 1) + i + 1 }}
+                                    </td>
+                                    <td class="px-6 py-4">
+                                        {{ auditSummaryItem.plans.year }}
+                                    </td>
+                                    <td class="px-6 py-4">
+                                        {{ auditSummaryItem.noSuratTugas }}
+                                    </td>
+                                    <td class="px-6 py-4">
+                                        {{ auditSummaryItem.subject }}
+                                    </td>
+                                    <td class="px-6 py-4">
+                                        {{ auditSummaryItem.dinas | joinArrayItem }}
+                                    </td>
+                                    <td class="px-6 py-4">
+                                        <div 
+                                            class="text-white px-4 py-1 rounded-full w-max"
+                                            [style.background-color]="auditSummaryItem.categories.color"
+                                        >
+                                            {{ auditSummaryItem.categories.name }}
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4">
+                                        <div 
+                                            class="text-white px-4 py-1 rounded-full w-max"
+                                            [style.background-color]="auditSummaryItem.statuses.color"
+                                        >
+                                            {{ auditSummaryItem.statuses.name }}
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4">
+                                        <div 
+                                            [ngClass]="{
+                                                'bg-lime-600': auditSummaryItem.plans.category === 'AUDIT_PLAN',
+                                                'bg-sky-600': auditSummaryItem.plans.category === 'AUDIT_REQUEST',
+                                            }"
+                                            class="text-white px-4 py-1 rounded-full w-max"
+                                        >
+                                            {{ auditSummaryItem.plans.category | removeSpecialCharacter }}
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4">
+                                        <div *ngIf="auditSummaryItem.supervisor" class="flex w-max gap-2">
+                                            <span class="rounded-full flex w-fit">
+                                                <img class="w-9 h-9 rounded-full my-auto" [src]="auditSummaryItem.supervisor.picture" alt="user photo">
+                                            </span>
+                                            <span class="flex flex-col">
+                                                <div class="text-black">{{ auditSummaryItem.supervisor.personalName }}</div>
+                                                <div class="text-neutral-400 text-xs">{{ auditSummaryItem.supervisor.email }}</div>
+                                            </span>
+                                        </div>
+                                        <div *ngIf="!auditSummaryItem.supervisor">-</div>
+                                    </td>
+                                    <td class="px-6 py-4">
+                                        <div *ngIf="auditSummaryItem.leader" class="flex w-max gap-2">
+                                            <span class="rounded-full flex w-fit">
+                                                <img class="w-9 h-9 rounded-full my-auto" [src]="auditSummaryItem.leader.picture" alt="user photo">
+                                            </span>
+                                            <span class="flex flex-col">
+                                                <div class="text-black">{{ auditSummaryItem.leader.personalName }}</div>
+                                                <div class="text-neutral-400 text-xs">{{ auditSummaryItem.leader.email }}</div>
+                                            </span>
+                                        </div>
+                                        <div *ngIf="!auditSummaryItem.leader">-</div>
+                                    </td>
+                                    <td class="px-6 py-4">
+                                        <div class="flex w-max space-x-[-15px]">
+                                            <span *ngFor="let teamsItem of auditSummaryItem.teams; let i = index" class="rounded-full flex w-fit">
+                                                <img class="w-9 h-9 rounded-full my-auto object-cover" [src]="teamsItem.picture" alt="user photo">
+                                            </span>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4">
+                                        {{ auditSummaryItem.planStart | date: 'dd MMM yyy'  }}
+                                    </td>
+                                    <td class="px-6 py-4">
+                                        {{ auditSummaryItem.planEnd | date: 'dd MMM yyy' }}
+                                    </td>
+                                    <td class="px-6 py-4">
+                                        {{ auditSummaryItem.actualStart | date: 'dd MMM yyy' }}
+                                    </td>
+                                    <td class="px-6 py-4">
+                                        {{ auditSummaryItem.actualEnd | date: 'dd MMM yyy' }}
+                                    </td>
+                                    <td class="px-6 py-4">
+                                        <div class="flex gap-1.5">
+                                            <app-tooltip name="Reminder" *ngIf="auditSummaryItem.createdBy === userInfo.personalNumber" >
+                                                <span 
+                                                    (click)="sendEmailNotification(auditSummaryItem.uniqueId)" 
+                                                    class="bg-slate-200 w-8 h-8 flex items-center justify-center rounded-md cursor-pointer border-2 hover:text-amber-400 hover:border-amber-200"
+                                                >
+                                                    <fa-icon [icon]="faBell"></fa-icon>
+                                                </span>
+                                            </app-tooltip>
+                                            <app-tooltip name="Detail">
+                                                <span 
+                                                    [routerLink]="'detail/' + auditSummaryItem.uniqueId" 
+                                                    class="bg-slate-200 w-8 h-8 flex items-center justify-center rounded-md cursor-pointer border-2 hover:text-green-400 hover:border-green-200"
+                                                >
+                                                    <fa-icon [icon]="faEye"></fa-icon>
+                                                </span>
+                                            </app-tooltip>
+                                            <app-tooltip name="Edit" *ngIf="(auditSummaryItem.createdBy === userInfo.personalNumber || auditSummaryItem.leader?.personalNumber === userInfo.personalNumber) && !auditSummaryItem.actualEnd">
+                                                <span 
+                                                    [routerLink]="'edit/' + auditSummaryItem.uniqueId" 
+                                                    class="bg-slate-200 w-8 h-8 flex items-center justify-center rounded-md cursor-pointer border-2 hover:text-blue-400 hover:border-blue-200"
+                                                >
+                                                    <fa-icon [icon]="faPencil"></fa-icon>
+                                                </span>
+                                            </app-tooltip>
+                                            <app-tooltip name="Delete" *ngIf="auditSummaryItem.createdBy === userInfo.personalNumber">
+                                                <span 
+                                                    (click)="deleteAuditSummary(auditSummaryItem.uniqueId)" 
+                                                    class="bg-slate-200 w-8 h-8 flex items-center justify-center rounded-md cursor-pointer border-2 hover:text-red-400 hover:border-red-200"
+                                                >
+                                                    <fa-icon [icon]="faTrash"></fa-icon>
+                                                </span>
+                                            </app-tooltip>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <app-pagination
+                        *ngIf="auditSummaryData?.length !== 0"
+                        [meta]="meta"
+                        [filterObject]="filterObject"
+                        (getDataEvent)="updatePagination($event)"
+                    >
+                    </app-pagination>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <app-footer></app-footer>
+</div>
+
+<app-loading *ngIf="isLoading"></app-loading>

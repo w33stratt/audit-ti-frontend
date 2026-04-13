@@ -1,0 +1,252 @@
+<nav 
+  class="py-[8px] fixed top-0 left-0 z-50 h-full overflow-auto bg-[#F5F5F5] transition-all scrollbar-vertical"
+  [class]="isExtendSideBarActive ? 'w-[265px]' : 'w-16'"
+>
+  <span (click)="toggleSidebar()" class="absolute top-1 left-1 text-center hover:bg-slate-300 cursor-pointer px-4 py-3">
+    <fa-icon [icon]="faBarsStaggered"></fa-icon>
+  </span>
+  <div class="text-center">
+    <!-- <div class="flex justify-center w-full py-[8px]">
+      <img src="../../../../assets/images/logo-gmf.png" class="h-[34px]" alt="logo-gmf"/>
+    </div> -->
+    <div class="flex justify-center w-full h-24">
+      <img *ngIf="isMenuActive" class="py-2" src="../../../../assets/images/advis.png" alt="logo-audit-ti"/>
+      <!-- <img *ngIf="!isExtendSideBarActive" class="py-2 w-8 object-contain mt-auto" src="../../../../favicon.ico" alt="logo-audit-ti"/> -->
+    </div>
+    <!-- <div class="py-[10px] text-sm">
+      <h1 class="text-[#4FBFEB] font-semibold">
+        INTERNAL AUDIT
+      </h1>
+    </div> -->
+  </div>
+  <ul 
+    class="py-[15px] space-y-1"
+    [class]="isExtendSideBarActive ? 'pr-[15px]' : ''"
+  >
+    <li>
+      <a 
+        routerLink="dashboard"
+        routerLinkActive="nav-menu-btn-active"
+        class="flex flex-wrap content-center py-2.5 px-4 cursor-pointer truncate items-start rounded-r-full hover:bg-gray-300 hover:text-gray-800 outline-none transition duration-300 ease-linear hover:outline-none motion-reduce:transition-none group"
+      >
+        <span class="mr-4">
+          <fa-icon [icon]="faHouse"></fa-icon>
+        </span>
+        <span *ngIf="isMenuActive">Dashboard</span>
+      </a>
+    </li>
+  </ul>
+  <ul 
+    *ngIf="role !== 'ADMINISTRATOR'" 
+    class="py-[15px] space-y-1"
+    [class]="isMenuActive ? 'pr-[15px]' : ''"
+  >
+    <li class="py-2.5 pl-2.5 text-xs text-gray-400 flex items-center h-1">
+      <span *ngIf="isMenuActive" class="w-full">AUDIT SYSTEM</span>
+      <span class="w-full bg-gray-300 h-[1px]"></span>
+    </li>
+    <li *ngIf="role === 'SUPERVISOR' || role === 'LEADER' || role === 'MEMBER' || role === 'CAE'">
+      <a 
+        routerLink="audit-plan"
+        routerLinkActive="nav-menu-btn-active"
+        class="flex flex-wrap content-center py-2.5 px-4 cursor-pointer truncate items-start rounded-r-full hover:bg-gray-300 hover:text-gray-800 outline-none transition duration-300 ease-linear hover:outline-none motion-reduce:transition-none group"
+      >
+        <span class="mr-4">
+          <fa-icon [icon]="faCalendar"></fa-icon>
+        </span>
+        <span *ngIf="isMenuActive">Audit Plan</span>
+      </a>
+    </li>
+    <li *ngIf="role === 'SUPERVISOR' || role === 'LEADER' || role === 'MEMBER' || role === 'CAE'">
+      <a 
+        routerLink="audit-summary"
+        routerLinkActive="nav-menu-btn-active"
+        class="flex flex-wrap content-center py-2.5 px-4 cursor-pointer truncate items-start rounded-r-full hover:bg-gray-300 hover:text-gray-800 outline-none transition duration-300 ease-linear hover:outline-none motion-reduce:transition-none group"
+      >
+        <span class="mr-4">
+          <fa-icon [icon]="faFile"></fa-icon>
+        </span>
+        <span *ngIf="isMenuActive">Audit Summary</span>
+      </a>
+    </li>
+    <li *ngIf="role === 'SUPERVISOR' || role === 'LEADER' || role === 'MEMBER' || role === 'CAE'">
+      <a 
+        routerLink="audit-program"
+        routerLinkActive="nav-menu-btn-active"
+        class="flex flex-wrap content-center py-2.5 px-4 cursor-pointer truncate items-start rounded-r-full hover:bg-gray-300 hover:text-gray-800 outline-none transition duration-300 ease-linear hover:outline-none motion-reduce:transition-none group"
+      >
+        <span class="mr-4">
+          <fa-icon [icon]="faBriefcase"></fa-icon>
+        </span>
+        <span *ngIf="isMenuActive">Audit Program</span>
+      </a>
+    </li>
+    <li *ngIf="role === 'SUPERVISOR' || role === 'LEADER' || role === 'MEMBER' || role === 'CAE'">
+      <a 
+        routerLink="audit-testing"
+        routerLinkActive="nav-menu-btn-active"
+        class="flex flex-wrap content-center py-2.5 px-4 cursor-pointer truncate items-start rounded-r-full hover:bg-gray-300 hover:text-gray-800 outline-none transition duration-300 ease-linear hover:outline-none motion-reduce:transition-none group"
+      >
+        <span class="mr-4">
+          <fa-icon [icon]="faLayerGroup"></fa-icon>
+        </span>
+        <span *ngIf="isMenuActive">Audit Testing</span>
+      </a>
+    </li>
+    <li *ngIf="role === 'SUPERVISOR' || role === 'LEADER' || role === 'MEMBER' || role === 'AUDITEE' || role === 'DT' || role === 'CAE'">
+      <a 
+        routerLink="audit-finding"
+        routerLinkActive="nav-menu-btn-active"
+        class="flex flex-wrap content-center py-2.5 px-4 cursor-pointer truncate items-start rounded-r-full hover:bg-gray-300 hover:text-gray-800 outline-none transition duration-300 ease-linear hover:outline-none motion-reduce:transition-none group"
+      >
+        <span class="mr-4">
+          <fa-icon [icon]="faMagnifyingGlass"></fa-icon>
+        </span>
+        <span *ngIf="isMenuActive">Audit Finding</span>
+      </a>
+    </li>
+  </ul>
+  <ul 
+    *ngIf="role === 'ADMINISTRATOR'" 
+    class="py-[15px] space-y-1"
+    [class]="isMenuActive ? 'pr-[15px]' : ''"
+  >
+    <li class="py-2.5 pl-2.5 text-xs text-gray-400 flex items-center h-1">
+      <span *ngIf="isMenuActive" class="w-full">MASTER DATA</span>
+      <span class="w-full bg-gray-300 h-[1px]"></span>
+    </li>
+    <li>
+      <a 
+        routerLink="summary-category"
+        routerLinkActive="nav-menu-btn-active"
+        class="flex flex-wrap content-center py-2.5 px-4 cursor-pointer truncate items-start rounded-r-full hover:bg-gray-300 hover:text-gray-800 outline-none transition duration-300 ease-linear hover:outline-none motion-reduce:transition-none group"
+      >
+        <span class="mr-4">
+          <fa-icon [icon]="faClipboardUser"></fa-icon>
+        </span>
+        <span *ngIf="isMenuActive">Summary Category</span>
+      </a>
+    </li>
+    <li>
+      <a 
+        routerLink="summary-status"
+        routerLinkActive="nav-menu-btn-active"
+        class="flex flex-wrap content-center py-2.5 px-4 cursor-pointer truncate items-start rounded-r-full hover:bg-gray-300 hover:text-gray-800 outline-none transition duration-300 ease-linear hover:outline-none motion-reduce:transition-none group"
+      >
+        <span class="mr-4">
+          <fa-icon [icon]="faClipboardCheck"></fa-icon>
+        </span>
+        <span *ngIf="isMenuActive">Summary Status</span>
+      </a>
+    </li>
+    <li>
+      <a 
+        routerLink="member-type"
+        routerLinkActive="nav-menu-btn-active"
+        class="flex flex-wrap content-center py-2.5 px-4 cursor-pointer truncate items-start rounded-r-full hover:bg-gray-300 hover:text-gray-800 outline-none transition duration-300 ease-linear hover:outline-none motion-reduce:transition-none group"
+      >
+        <span class="mr-4">
+          <fa-icon [icon]="faUserCheck"></fa-icon>
+        </span>
+        <span *ngIf="isMenuActive">Member Type</span>
+      </a>
+    </li>
+    <li>
+      <a 
+        routerLink="program-classification"
+        routerLinkActive="nav-menu-btn-active"
+        class="flex flex-wrap content-center py-2.5 px-4 cursor-pointer truncate items-start rounded-r-full hover:bg-gray-300 hover:text-gray-800 outline-none transition duration-300 ease-linear hover:outline-none motion-reduce:transition-none group"
+      >
+        <span class="mr-4">
+          <fa-icon [icon]="faTicket"></fa-icon>
+        </span>
+        <span *ngIf="isMenuActive">Program Classification</span>
+      </a>
+    </li>
+    <li>
+      <a 
+        routerLink="program-subclassification"
+        routerLinkActive="nav-menu-btn-active"
+        class="flex flex-wrap content-center py-2.5 px-4 cursor-pointer truncate items-start rounded-r-full hover:bg-gray-300 hover:text-gray-800 outline-none transition duration-300 ease-linear hover:outline-none motion-reduce:transition-none group"
+      >
+        <span class="mr-4">
+          <fa-icon [icon]="faClone"></fa-icon>
+        </span>
+        <span *ngIf="isMenuActive">Sub Classification</span>
+      </a>
+    </li>
+    <li>
+      <a 
+        routerLink="progress-media"
+        routerLinkActive="nav-menu-btn-active"
+        class="flex flex-wrap content-center py-2.5 px-4 cursor-pointer truncate items-start rounded-r-full hover:bg-gray-300 hover:text-gray-800 outline-none transition duration-300 ease-linear hover:outline-none motion-reduce:transition-none group"
+      >
+        <span class="mr-4">
+          <fa-icon [icon]="faImages"></fa-icon>
+        </span>
+        <span *ngIf="isMenuActive">Progress Media</span>
+      </a>
+    </li>
+    <li>
+      <a 
+        routerLink="users"
+        routerLinkActive="nav-menu-btn-active"
+        class="flex flex-wrap content-center py-2.5 px-4 cursor-pointer truncate items-start rounded-r-full hover:bg-gray-300 hover:text-gray-800 outline-none transition duration-300 ease-linear hover:outline-none motion-reduce:transition-none group"
+      >
+        <span class="mr-4">
+          <fa-icon [icon]="faUserFriends"></fa-icon>
+        </span>
+        <span *ngIf="isMenuActive">Users</span>
+      </a>
+    </li>
+  </ul>
+  <ul 
+    class="py-[15px] space-y-1"
+    [class]="isMenuActive ? 'pr-[15px]' : ''"
+  >
+    <li *ngIf="role === 'SUPERVISOR' || role === 'LEADER' || role === 'MEMBER' || role === 'AUDITEE' || role === 'DT' || role === 'CAE'">
+      <a 
+        routerLink="guidance"
+        routerLinkActive="nav-menu-btn-active"
+        class="flex flex-wrap content-center py-2.5 px-4 cursor-pointer truncate items-start rounded-r-full hover:bg-gray-300 hover:text-gray-800 outline-none transition duration-300 ease-linear hover:outline-none motion-reduce:transition-none group"
+      >
+        <span class="mr-4">
+          <fa-icon [icon]="faBookOpen"></fa-icon>
+        </span>
+        <span *ngIf="isMenuActive">Guidance Application</span>
+      </a>
+    </li>
+    <li *ngIf="role === 'ADMINISTRATOR'">
+      <a 
+        routerLink="manage-guidance"
+        routerLinkActive="nav-menu-btn-active"
+        class="flex flex-wrap content-center py-2.5 px-4 cursor-pointer truncate items-start rounded-r-full hover:bg-gray-300 hover:text-gray-800 outline-none transition duration-300 ease-linear hover:outline-none motion-reduce:transition-none group"
+      >
+        <span class="mr-4">
+          <fa-icon [icon]="faBookOpen"></fa-icon>
+        </span>
+        <span *ngIf="isMenuActive">Manage Guidance</span>
+      </a>
+    </li>
+    <li *ngIf="role === 'SUPERVISOR' || role === 'LEADER' || role === 'MEMBER' || role === 'AUDITEE' || role === 'DT' || role === 'CAE' || role === 'ADMINISTRATOR'">
+      <a 
+        routerLink="feedback"
+        routerLinkActive="nav-menu-btn-active"
+        class="flex flex-wrap content-center py-2.5 px-4 cursor-pointer truncate items-start rounded-r-full hover:bg-gray-300 hover:text-gray-800 outline-none transition duration-300 ease-linear hover:outline-none motion-reduce:transition-none group"
+      >
+        <span class="mr-4">
+          <fa-icon [icon]="faCircleInfo"></fa-icon>
+        </span>
+        <span *ngIf="isMenuActive">Feedback Application</span>
+      </a>
+    </li>
+    <li>
+      <div (click)="logout()" class="flex flex-wrap content-center py-2.5 px-4 cursor-pointer truncate items-start rounded-r-full hover:bg-gray-300 hover:text-gray-800 outline-none transition duration-300 ease-linear hover:outline-none motion-reduce:transition-none group">
+        <span class="mr-4">
+          <fa-icon [icon]="faRightFromBracket"></fa-icon>
+        </span>
+        <span *ngIf="isMenuActive">Logout</span>
+      </div>
+    </li>
+  </ul>
+</nav>

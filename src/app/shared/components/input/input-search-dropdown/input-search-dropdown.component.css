@@ -1,0 +1,8 @@
+:host ::ng-deep .ng-select-container {
+    border-radius: 8px !important;
+    height: 44px !important;
+    background-color: transparent;
+}
+:host ::ng-deep .ng-input input {
+    margin-top: 4px;
+}

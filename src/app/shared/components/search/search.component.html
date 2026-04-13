@@ -1,0 +1,77 @@
+<div *ngIf="isFilterShow" class="relative w-full h-full max-w-2xl md:h-auto z-20">
+    <div class="absolute top-0 right-0 bg-white rounded-lg shadow-lg w-max">
+        <div class="grid grid-cols-1 gap-3 p-6">
+            <div class="flex">
+                <div *ngIf="isShowYear" class="flex items-center pr-3">
+                    <span class="mr-2 font-semibold text-sm">Year:</span>
+                    <app-input-select 
+                        id="year"
+                        [abstractControl]="selectedYear"
+                        class="w-full"
+                    >
+                        <app-input-select-content *ngFor="let year of years; let i = index"
+                            [value]="year"
+                            [title]="year"
+                        ></app-input-select-content>
+                    </app-input-select>
+                </div>
+                <div class="flex items-center pr-3">
+                    <span class="mr-2 font-semibold text-sm">Filter:</span>
+                    <app-input-select 
+                        id="filter"
+                        [abstractControl]="filterBy"
+                        class="w-full"
+                    >
+                        <app-input-select-content *ngFor="let filterItem of filterList; let i = index"
+                            [value]="filterItem.key"
+                            [title]="filterItem.value"
+                        ></app-input-select-content>
+                    </app-input-select>
+                </div>
+            </div>
+            
+            <div class="bg-white flex">
+                <label for="table-search" class="sr-only">Search</label>
+                <div class="relative w-full">
+                    <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+                        <svg width="20" height="20" class="text-gray-500" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M19 19L13 13M15 8C15 11.866 11.866 15 8 15C4.13401 15 1 11.866 1 8C1 4.13401 4.13401 1 8 1C11.866 1 15 4.13401 15 8Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </div>
+                    <input 
+                        (change)="onSearch()" 
+                        [formControl]="searchQuery" 
+                        type="text" 
+                        id="table-search" 
+                        class="block h-11 p-2 pl-10 text-sm text-gray-900 outline-none border border-gray-300 rounded-lg w-full focus:border-green-500" 
+                        placeholder="Search for items"
+                        [class]="filterBy.value ? '' : 'pointer-events-none bg-slate-100'"
+                    >
+                </div>
+            </div>
+        </div>
+        <div class="flex justify-end p-3 space-x-2 border-t border-gray-200 rounded-b place-content-center">
+            <button 
+                *ngIf="searchQuery.value || selectedYear.value"
+                (click)="resetFilter()"
+                type="button" 
+                class="text-red-600 hover:bg-red-100 rounded-md font-medium px-3 py-1 flex items-center justify-center gap-2"
+            >
+                <fa-icon [icon]="faArrowsRotate"></fa-icon>
+                Reset
+            </button>
+            <button 
+                (click)="closeFilterModal()"
+                type="button" 
+                class="text-white bg-red-600 hover:bg-red-500 rounded-md font-medium px-3 py-1 flex items-center justify-center gap-2"
+            >
+                <fa-icon [icon]="faXmark"></fa-icon>
+                Close
+            </button>
+        </div>
+    </div>
+</div>
+<button (click)="showFilterModal()" class="flex items-center justify-center text-gray-600 relative rounded-md cursor-pointer h-11 px-4 border-2 border-gray-600 hover:bg-gray-100">
+    <span *ngIf="searchQuery.value || selectedYear.value" class="bg-red-600 w-3 h-3 rounded-full absolute top-1 right-1 border border-white"></span>
+    <fa-icon [icon]="faFilter"></fa-icon>
+</button>

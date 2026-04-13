@@ -1,0 +1,666 @@
+<div class="px-5 pt-5">
+    <div class="bg-white shadow shadow-neutral-300">
+        <div class="p-4 border-b rounded-t">
+            <h3 class="text-xl font-semibold text-gray-900">
+                {{ title }}
+            </h3>
+        </div>
+        <div class="grid grid-cols-1 gap-3 p-6">
+            <app-input-search-dropdown
+                id="temporaryFinding"
+                title="Daftar Temuan Sementara"
+                [abstractControl]="auditFindingForm.controls['temporaryFindingId']"
+                [isRequired]="true"
+                [isEnable]="isEnable && !isAuditFindingRelease && !auditFindingUniqueId"
+                [items]="temporaryList"
+                placeholder="Search Temporary Finding"
+                bindLabel="title"
+                bindValue="id"
+                (getEventData)="getAuditFindingTemporaryData($event)"
+                [loading]="isLoadingSelect"
+            >
+            </app-input-search-dropdown>
+            <div class="grid grid-cols-2 gap-5">
+                <div class="flex flex-col gap-3">
+                    <app-input-text
+                        id="auditNumber"
+                        title="Audit Number"
+                        placeholder="Audit Number"
+                        [abstractControl]="temporaryFindingForm.controls['auditNum']"
+                        [isRequired]="true"
+                        [isEnable]="false"
+                    >
+                    </app-input-text>
+                    <app-input-text
+                        id="suratTugas"
+                        title="Surat Tugas"
+                        placeholder="Surat Tugas"
+                        [abstractControl]="temporaryFindingForm.controls['noSuratTugas']"
+                        [isRequired]="true"
+                        [isEnable]="false"
+                    >
+                    </app-input-text>
+                    <app-input-number
+                        id="nomorPengujian"
+                        title="Nomor Pengujian"
+                        placeholder="Nomor Pengujian"
+                        [abstractControl]="temporaryFindingForm.controls['number']"
+                        [isRequired]="true"
+                        [isEnable]="false"
+                    >
+                    </app-input-number>
+                    <app-input-text
+                        id="title"
+                        title="Judul Pengujian"
+                        placeholder="Judul Pengujian"
+                        [abstractControl]="temporaryFindingForm.controls['title']"
+                        [isRequired]="true"
+                        [isEnable]="false"
+                    >
+                    </app-input-text>
+                    <app-input-textarea
+                        id="currentCondition"
+                        title="Current Condition"
+                        placeholder="Current Condition"
+                        [abstractControl]="temporaryFindingForm.controls['condition']"
+                        [isRequired]="true"
+                        [isEnable]="isEnable && role === 'LEADER'"
+                    >
+                    </app-input-textarea>
+                    <app-input-textarea
+                        id="impact"
+                        title="Impact"
+                        placeholder="Impact"
+                        [abstractControl]="temporaryFindingForm.controls['impact']"
+                        [isRequired]="true"
+                        [isEnable]="isEnable && role === 'LEADER'"
+                    >
+                    </app-input-textarea>
+                    <app-input-textarea
+                        id="rootCause"
+                        title="Root Cause"
+                        placeholder="Root Cause"
+                        [abstractControl]="temporaryFindingForm.controls['rootCause']"
+                        [isRequired]="true"
+                        [isEnable]="isEnable && role === 'LEADER'"
+                    >
+                    </app-input-textarea>
+                </div>
+                <div class="flex flex-col gap-3">
+                    <div class="grid grid-cols-7 gap-3">
+                        <app-input-select 
+                            id="currency"
+                            title="Currency"
+                            [abstractControl]="temporaryFindingForm.controls['currency']"
+                            [isRequired]="true"
+                            [isEnable]="isEnable && role === 'LEADER'"
+                        >
+                            <app-input-select-content
+                                value="USD"
+                                title="USD"
+                            ></app-input-select-content>
+                            <app-input-select-content
+                                value="IDR"
+                                title="IDR"
+                            ></app-input-select-content>
+                        </app-input-select>
+                        <app-input-number
+                            class="col-span-6"
+                            id="value"
+                            title="Value"
+                            placeholder="Input Value"
+                            [abstractControl]="temporaryFindingForm.controls['value']"
+                            [isRequired]="true"
+                            [isEnable]="isEnable && role === 'LEADER'"
+                        >
+                        </app-input-number>
+                    </div>
+                    <app-input-number
+                        *ngIf="role !== 'AUDITEE'"
+                        id="realizationValue"
+                        title="Realization Value"
+                        placeholder="Realization Value"
+                        [abstractControl]="auditFindingForm.controls['realizationValue']"
+                        [isEnable]="isEnable && role === 'LEADER'"
+                    >
+                    </app-input-number>
+                    <app-input-date
+                        id="targetDate"
+                        title="Target Date"
+                        [abstractControl]="auditFindingForm.controls['targetDate']"
+                        [isRequired]="true"
+                        [isEnable]="false"
+                    >
+                    </app-input-date>
+                    <app-input-text
+                        id="auditeeDinas"
+                        title="Auditee Dinas"
+                        placeholder="Auditee Dinas"
+                        [abstractControl]="temporaryFindingForm.controls['dinas']"
+                        [isRequired]="true"
+                        [isEnable]="false"
+                    >
+                    </app-input-text>
+                    <app-input-text
+                        id="auditPerson"
+                        title="Audit Person (VP)"
+                        placeholder="Person (VP)"
+                        [abstractControl]="temporaryFindingForm.controls['vp']"
+                        [isRequired]="true"
+                        [isEnable]="false"
+                    >
+                    </app-input-text>
+                    <app-input-select 
+                        id="status"
+                        title="Status"
+                        [abstractControl]="auditFindingForm.controls['status']"
+                        [isRequired]="true"
+                        [isEnable]="false"
+                    >
+                        <app-input-select-content *ngFor="let statusItem of statusDropdown; let i = index"
+                            [value]="statusItem.key"
+                            [title]="statusItem.value"
+                        ></app-input-select-content>
+                    </app-input-select>
+                    <app-input-text
+                        id="tat"
+                        title="TAT"
+                        placeholder="TAT"
+                        [abstractControl]="tat"
+                        [isRequired]="true"
+                        [isEnable]="false"
+                    >
+                    </app-input-text>
+                </div>
+            </div>
+
+            <div class="pb-10">
+                <div class="py-5 flex justify-between items-center p-5">
+                    <div class="text-xl font-semibold text-gray-900 h-11">Recommendation</div>
+                    <button *ngIf="isEnable && auditFindingForm.value.temporaryFindingId && role === 'LEADER'" (click)="showRecommendationModal('Create')" class="bg-sky-600 text-white px-5 h-11 rounded-md hover:bg-sky-500">
+                        <fa-icon [icon]="faPlus"></fa-icon>
+                        Add Recommendation
+                    </button>
+                </div>
+                <div class="relative overflow-x-auto">
+                    <table class="w-full text-sm text-left text-gray-500">
+                        <thead class="text-xs text-gray-700 uppercase bg-[#F5F5F5]">
+                            <tr class="border-b-2">
+                                <th nowrap="nowrap" scope="col" class="px-6 py-3 border w-0">
+                                    NO
+                                </th>
+                                <th nowrap="nowrap" scope="col" class="px-6 py-3 border">
+                                    RECOMMENDATION
+                                </th>
+                                <th nowrap="nowrap" scope="col" class="px-6 py-3 border">
+                                    STATUS
+                                </th>
+                                <th nowrap="nowrap" scope="col" class="px-6 py-3 border">
+                                    DUE DATE
+                                </th>
+                                <th nowrap="nowrap" scope="col" class="px-6 py-3 border">
+                                    RENCANA TINDAK LANJUT
+                                </th>
+                                <th *ngIf="isEnable && (role === 'LEADER' || role === 'SUPERVISOR')" nowrap="nowrap" scope="col" class="px-6 py-3 border w-0">
+                                    ACTIONS
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr *ngIf="recommendationList?.length === 0">
+                                <td class="px-6 py-4 text-center" colspan="6">
+                                    No data
+                                </td>
+                            </tr>
+                            <tr 
+                                *ngFor="let recommendationItem of recommendationList; let i = index" 
+                                (click)="onSelectRecommendation(recommendationItem.description)" 
+                                class="border-b-2 cursor-pointer"
+                                [class]="(
+                                    recommendationSelected === recommendationItem.description && auditFindingDetailData.approvalStatus === 'APPROVED'
+                                ) ? 
+                                    'bg-green-100' : 
+                                    'bg-white hover:bg-green-50'
+                                "
+                            >
+                                <td class="px-6 py-4">
+                                    {{ i + 1 }}
+                                </td>
+                                <td class="px-6 py-4">
+                                    {{ recommendationItem.description }}
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div 
+                                        class="text-white px-4 py-1 rounded-full w-max"
+                                        [ngClass]="{
+                                            'bg-sky-600': recommendationItem.status === 'OPEN',
+                                            'bg-gray-800': recommendationItem.status === 'CLOSED'
+                                        }"
+                                    >
+                                        {{ recommendationItem.status }}
+                                </div>
+                                </td>
+                                <td class="px-6 py-4">
+                                    {{ recommendationItem.dueDate | date: 'dd MMMM yyyy' }}
+                                </td>
+                                <td class="px-6 py-4">
+                                    {{ recommendationItem.followUpPlan }}
+                                </td>
+                                <td *ngIf="isEnable && (role === 'SUPERVISOR' || role === 'LEADER')" class="px-6 py-4">
+                                    <div class="flex gap-1.5">
+                                        <app-tooltip name="Reminder">
+                                            <span (click)="sendEmailNotification(recommendationItem.uniqueId)" class="bg-slate-200 w-8 h-8 flex items-center justify-center rounded-md cursor-pointer border-2 hover:text-green-400 hover:border-green-200">
+                                                <fa-icon [icon]="faBell"></fa-icon>
+                                            </span>
+                                        </app-tooltip>
+                                        <app-tooltip name="Edit" *ngIf="(role === 'SUPERVISOR' && auditFindingDetailData.approvalStatus === 'APPROVED') || role === 'LEADER'">
+                                            <span (click)="showRecommendationModal('Edit', recommendationItem, i)" class="bg-slate-200 w-8 h-8 flex items-center justify-center rounded-md cursor-pointer border-2 hover:text-blue-400 hover:border-blue-200">
+                                                <fa-icon [icon]="faPencil"></fa-icon>
+                                            </span>
+                                        </app-tooltip>
+                                        <app-tooltip name="Delete" *ngIf="role === 'LEADER'">
+                                            <span (click)="deleteRecommendation(i)" class="bg-slate-200 w-8 h-8 flex items-center justify-center rounded-md cursor-pointer border-2 hover:text-red-400 hover:border-red-200">
+                                                <fa-icon [icon]="faTrash"></fa-icon>
+                                            </span>
+                                        </app-tooltip>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="pb-10">
+                <div class="py-5 flex justify-between items-center p-5">
+                    <div class="text-xl font-semibold text-gray-900 h-11">Progress</div>
+                    <button 
+                        *ngIf="isEnable && 
+                            (recommendationSelected && auditFindingDetailData.approvalStatus === 'APPROVED') && 
+                            (role === 'SUPERVISOR' || role === 'AUDITEE')
+                        " 
+                        (click)="showProgressModal('Create')"  
+                        class="bg-sky-600 text-white px-5 h-11 rounded-md hover:bg-sky-500"
+                    >
+                        <fa-icon [icon]="faPlus"></fa-icon>
+                        Add Progress
+                    </button>
+                </div>
+                <div class="relative overflow-x-auto">
+                    <table class="w-full text-sm text-left text-gray-500">
+                        <thead class="text-xs text-gray-700 uppercase bg-[#F5F5F5]">
+                            <tr class="border-b-2">
+                                <th nowrap="nowrap" scope="col" class="px-6 py-3 border w-0">
+                                    NO
+                                </th>
+                                <th nowrap="nowrap" scope="col" class="px-6 py-3 border">
+                                    DATE
+                                </th>
+                                <th nowrap="nowrap" scope="col" class="px-6 py-3 border">
+                                    RECOMMENDATION
+                                </th>
+                                <th nowrap="nowrap" scope="col" class="px-6 py-3 border min-w-[250px]">
+                                    PROGRESS UPDATE
+                                </th>
+                                <th nowrap="nowrap" scope="col" class="px-6 py-3 border min-w-[150px]">
+                                    NAME
+                                </th>
+                                <th nowrap="nowrap" scope="col" class="px-6 py-3 border min-w-[150px]">
+                                    POSITION
+                                </th>
+                                <th nowrap="nowrap" scope="col" class="px-6 py-3 border">
+                                    STATUS
+                                </th>
+                                <th nowrap="nowrap" scope="col" class="px-6 py-3 border">
+                                    MEDIA
+                                </th>
+                                <th nowrap="nowrap" scope="col" class="px-6 py-3 border">
+                                    COMMENT
+                                </th>
+                                <th *ngIf="isEnable && (role === 'MEMBER' || role === 'AUDITEE' || role === 'SUPERVISOR')" nowrap="nowrap" scope="col" class="px-6 py-3 border w-0">
+                                    ACTIONS
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr *ngIf="progressFromRecommendationSelectedList?.length === 0">
+                                <td class="px-6 py-4 text-center" colspan="8">
+                                    No data
+                                </td>
+                            </tr>
+                            <tr *ngFor="let progressItem of progressFromRecommendationSelectedList; let i = index" class="bg-white border-b-2">
+                                <td class="px-6 py-4">
+                                    {{ i + 1 }}
+                                </td>
+                                <th scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap">
+                                    {{ progressItem.createdAt | date: 'dd MMMM yyyy' }}
+                                </th>
+                                <td class="px-6 py-4">
+                                    {{ progressItem.recommendation }}
+                                </td>
+                                <td class="px-6 py-4">
+                                    {{ progressItem.description }}
+                                </td>
+                                <td class="px-6 py-4">
+                                    {{ progressItem.name }}
+                                </td>
+                                <!-- <td class="px-6 py-4">
+                                    <div class="flex w-max gap-2">
+                                        <span class="rounded-full flex w-fit">
+                                            <img class="w-9 h-9 rounded-full my-auto" [src]="userInfo.personalImage" alt="user photo">
+                                        </span>
+                                        <span class="flex flex-col">
+                                            <div class="text-black">{{ progressItem.name }}</div>
+                                            <div class="text-neutral-400 text-xs">{{ userInfo.personalEmail }}</div>
+                                        </span>
+                                    </div>
+                                </td> -->
+                                <td class="px-6 py-4">
+                                    {{ progressItem.position }}
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div 
+                                        class="text-white px-4 py-1 rounded-full w-max"
+                                        [ngClass]="{
+                                            'bg-gray-800': progressItem.status === 'CLOSED',
+                                            'bg-yellow-500': progressItem.status === 'UNDER_REVIEW'
+                                        }"
+                                    >
+                                        {{ progressItem.status | removeSpecialCharacter }}
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4">
+                                    {{ progressItem.mediaType.name }}
+                                </td>
+                                <td class="px-6 py-4 text-center">
+                                    <fa-icon 
+                                        [icon]="progressItem.comment ? faCheck : faXmark" 
+                                        [class]="progressItem.comment ? 'text-green-600' : 'text-red-600'"
+                                    ></fa-icon>
+                                    <!-- {{ progressItem.comment ? progressItem.comment : '-' }} -->
+                                </td>
+                                <td *ngIf="isEnable && (role === 'MEMBER' || role === 'AUDITEE' || role === 'SUPERVISOR')" class="px-6 py-4">
+                                    <div class="flex gap-1.5">
+                                        <app-tooltip name="Edit" *ngIf="role === 'SUPERVISOR' || progressItem.createdBy === userInfo.personalNumber">
+                                            <span (click)="showProgressModal('Edit', progressItem)" class="bg-slate-200 w-8 h-8 flex items-center justify-center rounded-md cursor-pointer border-2 hover:text-blue-400 hover:border-blue-200">
+                                                <fa-icon [icon]="faPencil"></fa-icon>
+                                            </span>
+                                        </app-tooltip>
+                                        <app-tooltip name="Delete" *ngIf="progressItem.createdBy === userInfo.personalNumber">
+                                            <span (click)="deleteProgress(i)" class="bg-slate-200 w-8 h-8 flex items-center justify-center rounded-md cursor-pointer border-2 hover:text-red-400 hover:border-red-200">
+                                                <fa-icon [icon]="faTrash"></fa-icon>
+                                            </span>
+                                        </app-tooltip>
+                                        <app-tooltip name="Detail">
+                                            <span (click)="showProgressModal('Detail', progressItem)" class="bg-slate-200 w-8 h-8 flex items-center justify-center rounded-md cursor-pointer border-2 hover:text-green-400 hover:border-green-200">
+                                                <fa-icon [icon]="faEye"></fa-icon>
+                                            </span>
+                                        </app-tooltip>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="flex justify-end py-5 space-x-2 border-t border-gray-200 rounded-b place-content-center">
+        <button 
+            (click)="closeCreateAudit()" 
+            type="button" 
+            class="text-white bg-red-600 hover:bg-red-500 rounded-md px-5 h-11 flex items-center justify-center gap-2"
+        >
+            <fa-icon [icon]="faXmark"></fa-icon>
+            Discard
+        </button>
+        <button 
+            *ngIf="isEnable && (
+                (role === 'SUPERVISOR' && auditFindingDetailData.approvalStatus !== 'APPROVED') || 
+                role === 'CAE'
+            )"
+            (click)="showRejectModal()"
+            type="button" 
+            class="text-white bg-stone-500 hover:bg-stone-400 rounded-md px-5 h-11 flex items-center justify-center gap-2"
+        >
+            <fa-icon [icon]="faXmark"></fa-icon>
+            Reject
+        </button>
+        <button 
+            *ngIf="isEnable && (
+                (role === 'SUPERVISOR' && auditFindingDetailData.approvalStatus !== 'APPROVED') || 
+                role === 'CAE'
+            )"
+            (click)="approveAuditFiding()"
+            type="button" 
+            class="text-white bg-cyan-500 hover:bg-cyan-400 rounded-md px-5 h-11 flex items-center justify-center gap-2"
+        >
+            Approve
+            <fa-icon [icon]="faCircleCheck"></fa-icon>
+        </button>
+        <button 
+            *ngIf="isEnable && (
+                (role === 'SUPERVISOR' && auditFindingDetailData.approvalStatus === 'APPROVED') || 
+                role === 'LEADER' || 
+                role === 'MEMBER' || 
+                role === 'AUDITEE'
+            )"
+            (click)="onSubmitData()"
+            type="button" 
+            class="text-white rounded-md px-5 h-11 flex items-center justify-center gap-2"
+            [class]="
+                (auditFindingForm.invalid || recommendationList.length === 0) ?
+                    'bg-slate-300 pointer-events-none' : 
+                    'bg-blue-600 hover:bg-blue-500'
+            " 
+        >
+            Submit
+            <fa-icon [icon]="faAngleRight"></fa-icon>
+        </button>
+    </div>
+</div>
+
+<app-loading *ngIf="isLoading"></app-loading>
+
+<!-- Add Recommendation Modal -->
+<app-modal
+    *ngIf="isRecommendationModalActive"
+    [title]="(actionType | titlecase) + ' Recommendation'"
+>
+    <!-- Modal Body -->
+    <app-modal-body>
+        <app-input-select 
+            id="status"
+            title="Status"
+            [abstractControl]="recommendationForm.controls['status']"
+            [isRequired]="true"
+        >
+            <app-input-select-content *ngFor="let statusItem of statusDropdown; let i = index"
+                [value]="statusItem.key"
+                [title]="statusItem.value"
+            ></app-input-select-content>
+        </app-input-select>
+        <app-input-textarea
+            id="recommendation"
+            title="Recommendation"
+            placeholder="Input Recommendation"
+            [abstractControl]="recommendationForm.controls['description']"
+            [isRequired]="true"
+        >
+        </app-input-textarea>
+        <app-input-textarea
+            id="followUpPlan"
+            title="Rencana Tidak Lanjut"
+            placeholder="Input Rencana Tidak Lanjut"
+            [abstractControl]="recommendationForm.controls['followUpPlan']"
+            [isRequired]="true"
+        >
+        </app-input-textarea>
+        <app-input-date
+            id="dueDate"
+            title="Due Date"
+            [abstractControl]="recommendationForm.controls['dueDate']"
+            [isRequired]="true"
+        >
+        </app-input-date>
+    </app-modal-body>
+    <!-- Modal Footer -->
+    <app-modal-footer>
+        <button 
+            (click)="closeRecommendationModal()" 
+            type="button" 
+            class="text-white bg-red-600 hover:bg-red-500 rounded-md font-medium px-3 py-1 flex items-center justify-center gap-2"
+        >
+            <fa-icon [icon]="faXmark"></fa-icon>
+            Discard
+        </button>
+        <button 
+            (click)="addRecommendation()"
+            type="button" 
+            class="text-white rounded-md font-medium px-3 py-1 flex items-center justify-center gap-2"
+            [class]="
+                recommendationForm.invalid ?
+                    'bg-slate-300 pointer-events-none' : 
+                    'bg-blue-600 hover:bg-blue-500'
+            " 
+        >
+            Submit
+            <fa-icon [icon]="faAngleRight"></fa-icon>
+        </button>
+    </app-modal-footer>
+</app-modal>
+
+<!-- Add Progress Modal -->
+<app-modal
+    *ngIf="isProgressModalActive"
+    [title]="(actionType | titlecase) + ' New Progress'"
+>
+    <!-- Modal Body -->
+    <app-modal-body>
+        <div class="block mb-2 text-sm font-medium text-gray-900">
+            Recommendation : {{ recommendationSelected }}
+        </div>
+        <app-input-text
+            id="updaterName"
+            title="Updater Name"
+            placeholder="Input Updater Name"
+            [abstractControl]="progressForm.controls['name']"
+            [isRequired]="true"
+            [isEnable]="false"
+        >
+        </app-input-text>
+        <app-input-text
+            id="position"
+            title="Position"
+            placeholder="Input Position"
+            [abstractControl]="progressForm.controls['position']"
+            [isRequired]="true"
+            [isEnable]="false"
+        >
+        </app-input-text>
+        <app-input-textarea
+            id="description"
+            title="Description"
+            placeholder="Input Description"
+            [abstractControl]="progressForm.controls['description']"
+            [isEnable]="actionType === 'Create' || (actionType === 'Edit' && role !== 'SUPERVISOR')"
+        >
+        </app-input-textarea>
+        <app-input-select 
+            id="media"
+            title="Media"
+            [abstractControl]="progressForm.controls['mediaTypeId']"
+            [isRequired]="true"
+            [isEnable]="actionType === 'Create' || (actionType === 'Edit' && role !== 'SUPERVISOR')"
+        >
+            <app-input-select-content *ngFor="let mediaItem of mediaList; let i = index"
+                [value]="mediaItem.id"
+                [title]="mediaItem.name"
+            ></app-input-select-content>
+        </app-input-select>
+        <app-input-date
+            id="dateTime"
+            title="Date Time"
+            [abstractControl]="progressForm.controls['createdAt']"
+            [isRequired]="true"
+            [isEnable]="actionType === 'Create' || (actionType === 'Edit' && role !== 'SUPERVISOR')"
+        >
+        </app-input-date>
+        <app-input-textarea
+            *ngIf="progressForm.value.comment || (role === 'SUPERVISOR' && actionType !== 'Create')"
+            id="comment"
+            title="Catatan"
+            placeholder="Input Catatan"
+            [abstractControl]="progressForm.controls['comment']"
+            [isEnable]="role === 'SUPERVISOR' && actionType === 'Edit'"
+        >
+        </app-input-textarea>
+    </app-modal-body>
+    <!-- Modal Footer -->
+    <app-modal-footer>
+        <button 
+            (click)="closeProgressModal()" 
+            type="button" 
+            class="text-white bg-red-600 hover:bg-red-500 rounded-md font-medium px-3 py-1 flex items-center justify-center gap-2"
+        >
+            <fa-icon [icon]="faXmark"></fa-icon>
+            Discard
+        </button>
+        <button 
+            *ngIf="actionType === 'Create' || actionType === 'Edit'"
+            (click)="addProgress()"
+            type="button" 
+            class="text-white rounded-md font-medium px-3 py-1 flex items-center justify-center gap-2"
+            [class]="
+                progressForm.invalid ?
+                    'bg-slate-300 pointer-events-none' : 
+                    'bg-blue-600 hover:bg-blue-500'
+            " 
+        >
+            Submit
+            <fa-icon [icon]="faAngleRight"></fa-icon>
+        </button>
+    </app-modal-footer>
+</app-modal>
+
+<!-- Reject Modal -->
+<app-modal
+    *ngIf="isRejectModalActive"
+    title="Reason of reject"
+>
+<!-- Modal body -->
+    <app-modal-body>
+        <app-input-textarea
+            id="reason"
+            title="Reason of Reject"
+            placeholder="Reason of Reject"
+            [abstractControl]="reasonOfReject"
+        >
+        </app-input-textarea>
+    </app-modal-body>
+    <!-- Modal footer -->
+    <app-modal-footer>
+        <button 
+            (click)="closeRejectModal()" 
+            type="button" 
+            class="text-white bg-red-600 hover:bg-red-500 rounded-md font-medium px-3 py-1 flex items-center justify-center gap-2"
+        >
+            <fa-icon [icon]="faXmark"></fa-icon>
+            Discard
+        </button>
+        <button 
+            (click)="rejectAuditFiding()" 
+            type="button" 
+            class="text-white rounded-md font-medium px-3 py-1 flex items-center justify-center gap-2"
+            [class]="
+                reasonOfReject.invalid ?
+                    'bg-slate-300 pointer-events-none' : 
+                    'bg-blue-600 hover:bg-blue-500'
+            " 
+        >
+            Submit
+            <fa-icon [icon]="faAngleRight"></fa-icon>
+        </button>
+    </app-modal-footer>
+</app-modal>

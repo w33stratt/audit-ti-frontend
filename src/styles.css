@@ -1,0 +1,27 @@
+@import "~@ng-select/ng-select/themes/default.theme.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+.scrollbar-horizontal::-webkit-scrollbar {
+    height: 8px;
+}
+
+html::-webkit-scrollbar, 
+.scrollbar-vertical::-webkit-scrollbar {
+    width: 8px;
+}
+
+html::-webkit-scrollbar-track, 
+.scrollbar-horizontal::-webkit-scrollbar-track, 
+.scrollbar-vertical::-webkit-scrollbar-track {
+    background: #e6e6e6;
+}
+
+html::-webkit-scrollbar-thumb, 
+.scrollbar-horizontal::-webkit-scrollbar-thumb, 
+.scrollbar-vertical::-webkit-scrollbar-thumb {
+    background: #b9c6a1;
+    border-radius: 8px;
+}

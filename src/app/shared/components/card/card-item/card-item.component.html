@@ -1,0 +1,12 @@
+<div class="flex gap-3">
+    <div 
+        class="w-10 h-10 text-white rounded-md flex justify-center items-center text-xl"
+        [style.background-color]="bgColor"
+    >
+        <img [src]="src.includes('/') ? src : (showImageUrl + src)" [alt]="alt" class="w-5 mx-auto">
+    </div>
+    <div class="w-40">
+        <div class="text-neutral-500 text-xs">{{ title }}</div>
+        <div class="text-lg font-bold">{{ data }} {{ auditType }}</div>
+    </div>
+</div>

@@ -1,0 +1,327 @@
+<div class="px-5 pt-5">
+    <div class="bg-white shadow shadow-neutral-300">
+        <div class="p-4 border-b rounded-t">
+            <h1 class="text-xl font-semibold text-gray-900">
+                {{ title }}
+            </h1>
+        </div>
+        <div class="grid grid-cols-1 gap-3 p-6">
+            <app-input-search-dropdown
+                id="auditNumber"
+                title="Audit Number"
+                [isEnable]="isEnable && !isFromAuditPlan"
+                [isRequired]="true"
+                [items]="auditNumberList"
+                [abstractControl]="auditSummaryForm.controls['planId']"
+                placeholder="Search Audit Number"
+                [isEnable]="isEnable && !isFromAuditPlan && !auditSummaryUniqueId"
+                bindLabel="auditNum"
+                bindValue="id"
+                (getEventData)="getAuditNumberData($event)"
+                [loading]="isLoadingSelect"
+            >
+            </app-input-search-dropdown>
+            <div class="grid grid-cols-2 gap-5">
+                <div class="flex flex-col gap-3">
+                    <app-input-select 
+                        id="auditCategory"
+                        title="Audit Category"
+                        [abstractControl]="auditSummaryForm.controls['categoriesId']"
+                        [isEnable]="isEnable && role === 'SUPERVISOR'"
+                        [isRequired]="true"
+                    >
+                        <app-input-select-content *ngFor="let summaryCategoryItem of summaryCategoryList; let i = index"
+                            [value]="summaryCategoryItem.id"
+                            [title]="summaryCategoryItem.name"
+                        ></app-input-select-content>
+                    </app-input-select>
+                    <app-input-text
+                        *ngIf="role === 'SUPERVISOR'"
+                        id="noSuratTugas"
+                        title="No Surat Tugas"
+                        placeholder="No Surat Tugas"
+                        [abstractControl]="auditSummaryForm.controls['noSuratTugas']"
+                        [isEnable]="isEnable && role === 'SUPERVISOR'"
+                        [isRequired]="true"
+                    >
+                    </app-input-text>
+                    <div *ngIf="fileUrl || auditSummaryForm.value.fileSuratTugas" class="grid grid-cols-3 gap-3">
+                        <app-input-upload-file
+                            class="col-span-2"
+                            id="fileSuratTugas"
+                            title="File Surat Tugas"
+                            [isEnable]="isEnable && role === 'SUPERVISOR'"
+                            text="Reupload a file"
+                            allowedExtension="PNG, PDF, JPEG, DOC, DOCX, or JPG"
+                            (onFileChangeEvent)="onFileChange($event)"
+                        >
+                        </app-input-upload-file>
+                        <div class="flex gap-3">
+                            <a [href]="fileUrl ? fileUrl : mediaUrl + '/preview/' + auditSummaryForm.value.fileSuratTugas" target="_blank" rel="noopener noreferrer" class="text-sm h-6 mt-auto bg-slate-400 hover:bg-slate-300 text-white px-2.5 rounded-lg">View</a>
+                            <span class="text-sm mt-auto overflow-hidden truncate">{{ auditSummaryForm.value.fileSuratTugas }}</span>
+                        </div>
+                    </div>
+                    <app-input-upload-file
+                        *ngIf="!(fileUrl || auditSummaryForm.value.fileSuratTugas)"
+                        id="fileSuratTugas"
+                        title="File Surat Tugas"
+                        [isEnable]="isEnable && role === 'SUPERVISOR'"
+                        text="Upload a file"
+                        allowedExtension="PNG, PDF, JPEG, DOC, DOCX, or JPG"
+                        (onFileChangeEvent)="onFileChange($event)"
+                    >
+                    </app-input-upload-file>
+                    <app-input-text
+                        id="subject"
+                        title="Subject"
+                        placeholder="Subject"
+                        [abstractControl]="auditSummaryForm.controls['subject']"
+                        [isEnable]="false"
+                        [isRequired]="true"
+                    >
+                    </app-input-text>
+                    <app-input-multiple-select
+                        id="auditee"
+                        title="Auditee"
+                        [abstractControl]="auditSummaryForm.controls['dinas']"
+                        [isRequired]="true"
+                        [isEnable]="isEnable && role === 'SUPERVISOR'"
+                        [data]="dinasListForMultipleSelect"
+                        [selectedItems]="selectedItems"
+                    >
+                    </app-input-multiple-select>
+                    <app-input-textarea
+                        id="objective"
+                        title="Objective"
+                        placeholder="Objective"
+                        [rows]="2"
+                        [abstractControl]="auditSummaryForm.controls['objective']"
+                        [isEnable]="false"
+                    >
+                    </app-input-textarea>
+                </div>
+                <div class="flex flex-col gap-3">
+                    <app-input-text
+                        id="auditType"
+                        title="Audit Type"
+                        placeholder="Audit Type"
+                        [abstractControl]="auditType"
+                        [isEnable]="false"
+                    >
+                    </app-input-text>
+                    <app-input-select 
+                        id="auditStatus"
+                        title="Audit Status"
+                        [abstractControl]="auditSummaryForm.controls['statusesId']"
+                        [isEnable]="isEnable && role === 'SUPERVISOR'"
+                        [isRequired]="true"
+                    >
+                        <app-input-select-content *ngFor="let summaryStatusItem of summaryStatusList; let i = index"
+                            [value]="summaryStatusItem.id"
+                            [title]="summaryStatusItem.name"
+                        ></app-input-select-content>
+                    </app-input-select>
+                    <app-input-date
+                        id="planStart"
+                        title="Plan Start"
+                        [abstractControl]="auditSummaryForm.controls['planStart']"
+                        [isEnable]="isEnable && role === 'SUPERVISOR'"
+                        [isRequired]="true"
+                    >
+                    </app-input-date>
+                    <app-input-date
+                        id="planFinish"
+                        title="Plan Finish"
+                        [abstractControl]="auditSummaryForm.controls['planEnd']"
+                        [isEnable]="isEnable && role === 'SUPERVISOR'"
+                        [isRequired]="true"
+                    >
+                    </app-input-date>
+                    <app-input-date
+                        id="actualStart"
+                        title="Actual Start"
+                        [abstractControl]="auditSummaryForm.controls['actualStart']"
+                        [isEnable]="isEnable && (role === 'SUPERVISOR' || role === 'LEADER')"
+                    >
+                    </app-input-date>
+                    <app-input-date
+                        id="actualFinish"
+                        title="Actual Finish"
+                        [abstractControl]="auditSummaryForm.controls['actualEnd']"
+                        [isEnable]="isEnable && (role === 'SUPERVISOR' || role === 'LEADER')"
+                    >
+                    </app-input-date>
+                </div>
+            </div>
+
+            <div class="pb-10">
+                <div class="py-5 flex justify-between items-center p-5">
+                    <div class="text-xl font-semibold text-gray-900">Audit Team</div>
+                    <button *ngIf="isEnable && role === 'SUPERVISOR'" (click)="showMemberModal('Create')" class="bg-sky-600 text-white px-5 h-11 rounded-md hover:bg-sky-500">
+                        <fa-icon [icon]="faPlus"></fa-icon>
+                        Add Member
+                    </button>
+                </div>
+                <div class="relative overflow-x-auto">
+                    <table class="w-full text-sm text-left text-gray-500">
+                        <thead class="text-xs text-gray-700 uppercase bg-[#F5F5F5]">
+                            <tr class="border-b-2">
+                                <th nowrap="nowrap" scope="col" class="px-6 py-3 border w-0">
+                                    NO
+                                </th>
+                                <th nowrap="nowrap" scope="col" class="px-6 py-3 border">
+                                    PERSONAL NUMBER
+                                </th>
+                                <th nowrap="nowrap" scope="col" class="px-6 py-3 border">
+                                    NAME
+                                </th>
+                                <th nowrap="nowrap" scope="col" class="px-6 py-3 border">
+                                    POSITION
+                                </th>
+                                <th *ngIf="isEnable && role === 'SUPERVISOR'" nowrap="nowrap" scope="col" class="px-6 py-3 border w-0">
+                                    ACTIONS
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr *ngIf="teamsList?.length === 0">
+                                <td class="px-6 py-4 text-center" colspan="5">
+                                    No data
+                                </td>
+                            </tr>
+                            <tr  *ngFor="let teamsItem of teamsList; let i = index" class="bg-white border-b-2">
+                                <td class="px-6 py-4">
+                                    {{ i + 1 }}
+                                </td>
+                                <th scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap">
+                                    {{ teamsItem.personalNumber }}
+                                </th>
+                                <td class="px-6 py-4">
+                                    <div class="flex w-max gap-2">
+                                        <span class="rounded-full flex w-fit">
+                                            <img class="w-9 h-9 rounded-full my-auto" [src]="teamsItem.picture" alt="user photo">
+                                        </span>
+                                        <span class="flex flex-col">
+                                            <div class="text-black">{{ teamsItem.personalName }}</div>
+                                            <div class="text-neutral-400 text-xs">{{ teamsItem.email }}</div>
+                                        </span>
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4">
+                                    {{ teamsItem.positions?.name }}
+                                </td>
+                                <td *ngIf="isEnable && role === 'SUPERVISOR'" class="px-6 py-4">
+                                    <div class="flex gap-1.5">
+                                        <app-tooltip name="Edit">
+                                            <span (click)="showMemberModal('Edit', teamsItem, i)" class="bg-slate-200 w-8 h-8 flex items-center justify-center rounded-md cursor-pointer border-2 hover:text-blue-400 hover:border-blue-200">
+                                                <fa-icon [icon]="faPencil"></fa-icon>
+                                            </span>
+                                        </app-tooltip>
+                                        <app-tooltip name="Delete">
+                                            <span (click)="deleteTeams(i)" class="bg-slate-200 w-8 h-8 flex items-center justify-center rounded-md cursor-pointer border-2 hover:text-red-400 hover:border-red-200">
+                                                <fa-icon [icon]="faTrash"></fa-icon>
+                                            </span>
+                                        </app-tooltip>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <span class="px-2 text-xs italic text-gray-500">Note: All position must be assigned</span>
+        </div>
+    </div>
+
+    <div *ngIf="role === 'SUPERVISOR' || role === 'LEADER'" class="flex justify-end py-5 space-x-2 border-t border-gray-200 rounded-b place-content-center">
+        <button 
+            (click)="closeCreateAudit()" 
+            type="button" 
+            class="text-white bg-red-600 hover:bg-red-500 rounded-md px-5 h-11 flex items-center justify-center gap-2"
+        >
+            <fa-icon [icon]="faXmark"></fa-icon>
+            Discard
+        </button>
+        <button 
+            *ngIf="isEnable"
+            (click)="onSubmitData()"
+            type="button" 
+            class="text-white rounded-md px-5 h-11 flex items-center justify-center gap-2"
+            [class]="
+                auditSummaryForm.invalid || 
+                !isAllPositionAssigned ?
+                    'bg-slate-300 pointer-events-none' : 
+                    'bg-blue-600 hover:bg-blue-500'
+            " 
+        >
+            Submit
+            <fa-icon [icon]="faAngleRight"></fa-icon>
+        </button>
+    </div>
+</div>
+
+<app-loading *ngIf="isLoading"></app-loading>
+
+<!-- Add Member Modal -->
+<app-modal
+    *ngIf="isMemberModalActive"
+    [title]="(actionType | titlecase) + ' Audit Member'"
+    >
+    <!-- Modal Body -->
+    <app-modal-body>
+        <app-input-search
+            id="nopeg"
+            title="Nopeg"
+            placeholder="Search Nopeg"
+            [abstractControl]="teamsForm.controls['personalNumber']"
+            [isRequired]="true"
+            [soeData]="soeList"
+            (selectedPersonalNumberEvent)="selectedPersonalNumber($event)"
+        >
+        </app-input-search>
+        <app-input-text
+            id="name"
+            title="Name"
+            placeholder="Name"
+            [isEnable]="false"
+            [abstractControl]="teamsName"
+            [isRequired]="true"
+        >
+        </app-input-text>
+        <app-input-select 
+            id="memberType"
+            title="Member Type"
+            [abstractControl]="teamsForm.controls['positionId']"
+            [isRequired]="true"
+        >
+            <app-input-select-content *ngFor="let summaryPositionItem of summaryPositionList; let i = index"
+                [value]="summaryPositionItem.id"
+                [title]="summaryPositionItem.name"
+            ></app-input-select-content>
+        </app-input-select>
+    </app-modal-body>
+    <!-- Modal Footer -->
+    <app-modal-footer>
+        <button 
+            (click)="closeMemberModal()" 
+            type="button" 
+            class="text-white bg-red-600 hover:bg-red-500 rounded-md font-medium px-3 py-1 flex items-center justify-center gap-2"
+        >
+            <fa-icon [icon]="faXmark"></fa-icon>
+            Discard
+        </button>
+        <button 
+            (click)="addTeams()"
+            type="button" 
+            class="text-white rounded-md font-medium px-3 py-1 flex items-center justify-center gap-2"
+            [class]="
+                teamsForm.invalid ?
+                    'bg-slate-300 pointer-events-none' : 
+                    'bg-blue-600 hover:bg-blue-500'
+            " 
+        >
+            Submit
+            <fa-icon [icon]="faAngleRight"></fa-icon>
+        </button>
+    </app-modal-footer>
+</app-modal>

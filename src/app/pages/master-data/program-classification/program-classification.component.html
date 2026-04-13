@@ -1,0 +1,134 @@
+<div class="flex flex-col min-h-screen">
+    <div class="flex-1">
+        <app-headerbar></app-headerbar>
+
+        <div class="px-5 pt-5">
+            <div class="bg-white w-full shadow shadow-neutral-300 rounded-md px-5 pb-3.5 flex flex-col gap-2.5">
+                <div class="py-5 flex justify-between items-center">
+                    <div class="text-xl font-bold">Classification</div>
+                    <div class="flex gap-3 items-center">
+                        <button (click)="showProgramClassificationModal('Create')" class="bg-sky-600 text-white px-5 h-11 rounded-md hover:bg-sky-500">
+                            <fa-icon [icon]="faPlus"></fa-icon>
+                            Add Classification
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-1 gap-3">
+                    <div class="relative overflow-x-auto">
+                        <table class="w-full text-sm text-left text-gray-500">
+                            <thead class="text-xs text-gray-700 uppercase bg-[#F5F5F5]">
+                                <tr class="border-b-2">
+                                    <th nowrap="nowrap" scope="col" class="px-6 py-3 border w-0">
+                                        NO
+                                    </th>
+                                    <th nowrap="nowrap" scope="col" class="px-6 py-3 border">
+                                        CLASSIFICATION
+                                    </th>
+                                    <th nowrap="nowrap" scope="col" class="px-6 py-3 border w-0">
+                                        ACTIONS
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr *ngIf="classificationData?.length === 0">
+                                    <td class="px-6 py-4 text-center" colspan="9">
+                                        No data
+                                    </td>
+                                </tr>
+                                <tr *ngFor="let classificationItem of classificationData; let i = index" class="bg-white border-b-2">
+                                    <td class="px-6 py-4">
+                                        {{ i + 1 }}
+                                    </td>
+                                    <td class="px-6 py-4">
+                                        <div 
+                                            class="text-white px-4 py-1 rounded-full w-max"
+                                            [style.background-color]="classificationItem.color"
+                                        >
+                                            {{ classificationItem.name }}
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4">
+                                        <div class="flex gap-1.5">
+                                            <span (click)="showProgramClassificationModal('Edit', classificationItem)" class="bg-slate-200 w-8 h-8 flex items-center justify-center rounded-md cursor-pointer border-2 hover:text-blue-400 hover:border-blue-200">
+                                                <fa-icon [icon]="faPencil"></fa-icon>
+                                            </span>
+                                            <span (click)="deleteProgramClassification(classificationItem.uniqueId)" class="bg-slate-200 w-8 h-8 flex items-center justify-center rounded-md cursor-pointer border-2 hover:text-red-400 hover:border-red-200">
+                                                <fa-icon [icon]="faTrash"></fa-icon>
+                                            </span>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <app-footer></app-footer>
+</div>
+
+<app-loading *ngIf="isLoading"></app-loading>
+
+<!-- Add Plan Modal -->
+<app-modal
+    *ngIf="isClassificationActive"
+    [title]="(actionType | titlecase) + ' Classification'"
+>
+    <!-- Modal body -->
+    <app-modal-body>
+        <div class="grid grid-cols-2 gap-3">
+            <app-input-text
+                id="name"
+                title="Classification"
+                placeholder="Classification"
+                [abstractControl]="classificationForm.controls['name']"
+                [isRequired]="true"
+            >
+            </app-input-text>
+            <app-input-color
+                id="color"
+                title="Color"
+                placeholder="Color"
+                [abstractControl]="classificationForm.controls['color']"
+                [isRequired]="true"
+            >
+            </app-input-color>
+        </div>
+        <div *ngIf="classificationForm.value.name" class="flex space-x-2">
+            <span class="italic text-xs text-gray-500">*preview</span>
+            <div 
+                class="text-white px-4 py-1 rounded-full w-max"
+                [style.background-color]="classificationForm.value.color"
+            >
+                {{ classificationForm.value.name }}
+            </div>
+        </div>
+    </app-modal-body>
+    <!-- Modal footer -->
+    <app-modal-footer>
+        <button 
+            (click)="closeProgramClassificationModal()" 
+            type="button" 
+            class="text-white bg-red-600 hover:bg-red-500 rounded-md font-medium px-3 py-1 flex items-center justify-center gap-2"
+        >
+            <fa-icon [icon]="faXmark"></fa-icon>
+            Discard
+        </button>
+        <button 
+            (click)="onSubmitData()" 
+            type="button" 
+            class="text-white rounded-md font-medium px-3 py-1 flex items-center justify-center gap-2"
+            [class]="
+                classificationForm.invalid ?
+                    'bg-slate-300 pointer-events-none' : 
+                    'bg-blue-600 hover:bg-blue-500'
+            " 
+        >
+            Submit
+            <fa-icon [icon]="faAngleRight"></fa-icon>
+        </button>
+    </app-modal-footer>
+</app-modal>

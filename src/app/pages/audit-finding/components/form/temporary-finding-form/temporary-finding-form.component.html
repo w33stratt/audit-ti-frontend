@@ -1,0 +1,315 @@
+<div class="px-5 pt-5">
+    <div class="bg-white shadow shadow-neutral-300">
+        <div class="p-4 border-b rounded-t">
+            <h1 class="text-xl font-semibold text-gray-900">
+                {{ title }}
+            </h1>
+        </div>
+        <div class="grid grid-cols-2 gap-5 p-6">
+            <div class="flex flex-col gap-3">
+                <app-input-search-dropdown
+                    id="auditProgram"
+                    title="Audit Program"
+                    [abstractControl]="temporaryFindingForm.controls['programId']"
+                    [isRequired]="true"
+                    [isEnable]="false"
+                    [items]="programList"
+                    placeholder="Search No Pengujian"
+                    bindLabel="title"
+                    bindValue="id"
+                >
+                </app-input-search-dropdown>
+                <app-input-text
+                    id="noSuratTugas"
+                    title="No Surat Tugas"
+                    placeholder="No Surat Tugas"
+                    [abstractControl]="noSuratTugas"
+                    [isEnable]="false"
+                >
+                </app-input-text>
+                <app-input-text
+                    id="judulTemuan"
+                    title="Judul Temuan"
+                    placeholder="Input Title"
+                    [abstractControl]="temporaryFindingForm.controls['title']"
+                    [isRequired]="true"
+                    [isEnable]="isEnable && (
+                        (role === 'MEMBER' && (temporaryFindingDetailData.approvalStatus === 'NEED_UPDATE_BY_MEMBER' || temporaryFindingDetailData.approvalStatus === 'DRAFT'))
+                    )"
+                >
+                </app-input-text>
+                <app-input-textarea
+                    id="kondisi"
+                    title="Kondisi"
+                    placeholder="Input Kondisi"
+                    [abstractControl]="temporaryFindingForm.controls['condition']"
+                    [isRequired]="true"
+                    [isEnable]="isEnable && (
+                        (role === 'MEMBER' && (temporaryFindingDetailData.approvalStatus === 'NEED_UPDATE_BY_MEMBER' || temporaryFindingDetailData.approvalStatus === 'DRAFT' || temporaryFindingDetailData.approvalStatus === 'APPROVED'))
+                    )"
+                >
+                </app-input-textarea>
+                <app-input-textarea
+                    id="dampak"
+                    title="Dampak"
+                    placeholder="Input Impact"
+                    [abstractControl]="temporaryFindingForm.controls['impact']"
+                    [isRequired]="true"
+                    [isEnable]="isEnable && (
+                        (role === 'MEMBER' && (temporaryFindingDetailData.approvalStatus === 'NEED_UPDATE_BY_MEMBER' || temporaryFindingDetailData.approvalStatus === 'DRAFT' || temporaryFindingDetailData.approvalStatus === 'APPROVED'))
+                    )"
+                >
+                </app-input-textarea>
+                <app-input-textarea
+                    id="kriteria"
+                    title="Kriteria"
+                    placeholder="Input Kriteria"
+                    [abstractControl]="temporaryFindingForm.controls['criteria']"
+                    [isRequired]="true"
+                    [isEnable]="isEnable && (
+                        (role === 'MEMBER' && (temporaryFindingDetailData.approvalStatus === 'NEED_UPDATE_BY_MEMBER' || temporaryFindingDetailData.approvalStatus === 'DRAFT'))
+                    )"
+                >
+                </app-input-textarea>
+                <app-input-textarea
+                    id="penyebab"
+                    title="Penyebab"
+                    placeholder="Input Penyebab"
+                    [abstractControl]="temporaryFindingForm.controls['rootCause']"
+                    [isRequired]="true"
+                    [isEnable]="isEnable && (
+                        (role === 'MEMBER' && (temporaryFindingDetailData.approvalStatus === 'NEED_UPDATE_BY_MEMBER' || temporaryFindingDetailData.approvalStatus === 'DRAFT' || temporaryFindingDetailData.approvalStatus === 'APPROVED'))
+                    )"
+                >
+                </app-input-textarea>
+                <app-input-select 
+                    id="klasifikasi"
+                    title="Klasifikasi"
+                    [abstractControl]="temporaryFindingForm.controls['findingClassId']"
+                    [isRequired]="true"
+                    [isEnable]="isEnable && (
+                        (role === 'MEMBER' && (temporaryFindingDetailData.approvalStatus === 'NEED_UPDATE_BY_MEMBER' || temporaryFindingDetailData.approvalStatus === 'DRAFT'))
+                    )"
+                >
+                    <app-input-select-content *ngFor="let classItem of classList; let i = index"
+                        [value]="classItem.id"
+                        [title]="classItem.name"
+                    ></app-input-select-content>
+                </app-input-select>
+                <app-input-select 
+                    id="subklasifikasi"
+                    title="Sub Klasifikasi"
+                    [abstractControl]="temporaryFindingForm.controls['subFindingClassId']"
+                    [isRequired]="true"
+                    [isEnable]="(isEnable && temporaryFindingForm.value.findingClassId) && (
+                        (role === 'MEMBER' && (temporaryFindingDetailData.approvalStatus === 'NEED_UPDATE_BY_MEMBER' || temporaryFindingDetailData.approvalStatus === 'DRAFT'))
+                    )"
+                >
+                    <app-input-select-content *ngFor="let subclassItem of subclassListByClass; let i = index"
+                        [value]="subclassItem.id"
+                        [title]="subclassItem.name"
+                    ></app-input-select-content>
+                </app-input-select>
+                <div class="grid grid-cols-3 gap-3">
+                    <app-input-select 
+                        id="currency"
+                        title="Currency"
+                        [abstractControl]="temporaryFindingForm.controls['currency']"
+                        [isEnable]="isEnable && (
+                            (role === 'MEMBER' && (temporaryFindingDetailData.approvalStatus === 'NEED_UPDATE_BY_MEMBER' || temporaryFindingDetailData.approvalStatus === 'DRAFT' || temporaryFindingDetailData.approvalStatus === 'APPROVED'))
+                        )"
+                    >
+                        <app-input-select-content
+                            value="USD"
+                            title="USD"
+                        ></app-input-select-content>
+                        <app-input-select-content
+                            value="IDR"
+                            title="IDR"
+                        ></app-input-select-content>
+                    </app-input-select>
+                    <app-input-number
+                        class="col-span-2"
+                        id="value"
+                        title="Value"
+                        placeholder=" Input Value"
+                        [abstractControl]="temporaryFindingForm.controls['value']"
+                        [isEnable]="isEnable && (
+                            (role === 'MEMBER' && (temporaryFindingDetailData.approvalStatus === 'NEED_UPDATE_BY_MEMBER' || temporaryFindingDetailData.approvalStatus === 'DRAFT' || temporaryFindingDetailData.approvalStatus === 'APPROVED'))
+                        )"
+                    >
+                    </app-input-number>
+                </div>
+                <div 
+                    *ngFor="let formItem of auditeeForm?.controls; let i = index"
+                    class="grid grid-cols-1 gap-3" 
+                    [ngClass]="{
+                        'pt-3 border-t-2 border-t-orange-200': i === 0
+                    }"
+                >
+                    <app-input-select 
+                        *ngIf="i === 0"
+                        [id]="'auditee_' + (i + 1)"
+                        title="Auditee"
+                        [abstractControl]="formItem.controls['auditeeId']"
+                        [isRequired]="true"
+                        [isEnable]="isEnable && (i === 0) && (
+                            (role === 'MEMBER' && (temporaryFindingDetailData.approvalStatus === 'NEED_UPDATE_BY_MEMBER' || temporaryFindingDetailData.approvalStatus === 'DRAFT'))
+                        )"
+                        class="w-full"
+                    >
+                        <app-input-select-content *ngFor="let auditeeItem of auditeeList; let i = index"
+                            [value]="auditeeItem.id"
+                            [title]="auditeeItem.dinas"
+                        ></app-input-select-content>
+                    </app-input-select>
+                    <div class="flex items-center">
+                        <app-input-textarea
+                            [id]="'proposeRecommendation_' + (i + 1)"
+                            [title]="'Usulan Rekomendasi ' + (i + 1)"
+                            placeholder="Input Usulan Rekomendasi"
+                            [abstractControl]="formItem.controls['proposeRecommendation']"
+                            [isRequired]="true"
+                            [isEnable]="isEnable && (
+                                (role === 'MEMBER' && (temporaryFindingDetailData.approvalStatus === 'NEED_UPDATE_BY_MEMBER' || temporaryFindingDetailData.approvalStatus === 'DRAFT'))
+                            )"
+                            class="w-full"
+                        >
+                        </app-input-textarea>
+                        <span 
+                            *ngIf="isEnable && (
+                                (role === 'MEMBER' && (temporaryFindingDetailData.approvalStatus === 'NEED_UPDATE_BY_MEMBER' || temporaryFindingDetailData.approvalStatus === 'DRAFT'))
+                            )"
+                            (click)="auditeeBtnAction(i)" 
+                            class="w-12 h-11 ml-4 flex items-center justify-center rounded-full cursor-pointer border-2"
+                            [class]="i === 0 ? 'text-green-500 hover:border-green-400' : 'text-red-500 hover:border-red-400'"
+                        >
+                            <fa-icon [icon]="i === 0 ? faPlus : faMinus"></fa-icon>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div class="flex flex-col gap-3">
+                <app-reviews
+                    [isEnable]="isEnable && !(temporaryFindingDetailData.approvalStatus === 'APPROVED')"
+                    [reviewsData]="reviewsData"
+                    [temporaryFindingId]="temporaryFindingDetailData.id"
+                    (getDataEvent)="getTemporaryFindingById()"
+                >
+                </app-reviews>
+            </div>
+        </div>
+    </div>
+
+    <div class="flex justify-end py-5 space-x-2 border-t border-gray-200 rounded-b place-content-center">
+        <button 
+            (click)="closeEditAudit()" 
+            type="button" 
+            class="text-white bg-red-600 hover:bg-red-500 rounded-md px-5 h-11 flex items-center justify-center gap-2"
+        >
+            <fa-icon [icon]="faAngleLeft"></fa-icon>
+            Back
+        </button>
+        <button 
+            *ngIf="isEnable && (
+                (role === 'SUPERVISOR' && (temporaryFindingDetailData.approvalStatus === 'UNDER_REVIEW_SPV' || temporaryFindingDetailData.approvalStatus === 'REJECTED')) ||
+                (role === 'CAE' && temporaryFindingDetailData.approvalStatus === 'WAITING_OF_APPROVAL') ||
+                (role === 'LEADER' && (temporaryFindingDetailData.approvalStatus === 'NEED_UPDATE_BY_LEAD' || temporaryFindingDetailData.approvalStatus === 'UNDER_REVIEW_LEAD'))
+            )"
+            (click)="showRejectModal()"
+            type="button" 
+            class="text-white bg-stone-500 hover:bg-stone-400 rounded-md px-5 h-11 flex items-center justify-center gap-2"
+        >
+            <fa-icon [icon]="faXmark"></fa-icon>
+            Reject
+        </button>
+        <button 
+            *ngIf="isEnable && (
+                (role === 'SUPERVISOR' && (temporaryFindingDetailData.approvalStatus === 'UNDER_REVIEW_SPV' || temporaryFindingDetailData.approvalStatus === 'REJECTED')) ||
+                (role === 'CAE' && temporaryFindingDetailData.approvalStatus === 'WAITING_OF_APPROVAL') ||
+                (role === 'LEADER' && (temporaryFindingDetailData.approvalStatus === 'NEED_UPDATE_BY_LEAD' || temporaryFindingDetailData.approvalStatus === 'UNDER_REVIEW_LEAD'))
+            )"
+            (click)="approveTemporaryFiding()"
+            type="button" 
+            class="text-white bg-cyan-500 hover:bg-cyan-400 rounded-md px-5 h-11 flex items-center justify-center gap-2"
+        >
+            Approve
+            <fa-icon [icon]="faCircleCheck"></fa-icon>
+        </button>
+        <button 
+            *ngIf="isEnable && (
+                (role === 'MEMBER' && (temporaryFindingDetailData.approvalStatus === 'NEED_UPDATE_BY_MEMBER' || temporaryFindingDetailData.approvalStatus === 'DRAFT'))
+            )"
+            (click)="onSaveData()" 
+            type="button" 
+            class="text-white rounded-md px-5 h-11 flex items-center justify-center gap-2"
+            [class]="
+                temporaryFindingForm.invalid || auditeeForm.invalid ?
+                    'bg-slate-300 pointer-events-none' : 
+                    'bg-orange-600 hover:bg-orange-500'
+            " 
+        >
+            <fa-icon [icon]="faFloppyDisk"></fa-icon>
+            Save
+        </button>
+        <button 
+            *ngIf="isEnable && (
+                (role === 'MEMBER' && (temporaryFindingDetailData.approvalStatus === 'NEED_UPDATE_BY_MEMBER' || temporaryFindingDetailData.approvalStatus === 'DRAFT' || temporaryFindingDetailData.approvalStatus === 'APPROVED'))
+            )"
+            (click)="onSubmitData()" 
+            type="button" 
+            class="text-white rounded-md px-5 h-11 flex items-center justify-center gap-2"
+            [class]="
+                temporaryFindingForm.invalid || auditeeForm.invalid ?
+                    'bg-slate-300 pointer-events-none' : 
+                    'bg-blue-600 hover:bg-blue-500'
+            " 
+        >
+            Submit
+            <fa-icon [icon]="faAngleRight"></fa-icon>
+        </button>
+    </div>
+</div>
+
+<app-loading *ngIf="isLoading"></app-loading>
+
+<!-- Reject Modal -->
+<app-modal
+    *ngIf="isRejectModalActive"
+    title="Reason of reject"
+>
+<!-- Modal body -->
+    <app-modal-body>
+        <app-input-textarea
+            id="reason"
+            title="Reason of Reject"
+            placeholder="Reason of Reject"
+            [abstractControl]="reasonOfReject"
+        >
+        </app-input-textarea>
+    </app-modal-body>
+    <!-- Modal footer -->
+    <app-modal-footer>
+        <button 
+            (click)="closeRejectModal()" 
+            type="button" 
+            class="text-white bg-red-600 hover:bg-red-500 rounded-md font-medium px-3 py-1 flex items-center justify-center gap-2"
+        >
+            <fa-icon [icon]="faXmark"></fa-icon>
+            Discard
+        </button>
+        <button 
+            (click)="rejectTemporaryFiding()" 
+            type="button" 
+            class="text-white rounded-md font-medium px-3 py-1 flex items-center justify-center gap-2"
+            [class]="
+                reasonOfReject.invalid ?
+                    'bg-slate-300 pointer-events-none' : 
+                    'bg-blue-600 hover:bg-blue-500'
+            " 
+        >
+            Submit
+            <fa-icon [icon]="faAngleRight"></fa-icon>
+        </button>
+    </app-modal-footer>
+</app-modal>

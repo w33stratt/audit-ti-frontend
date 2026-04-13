@@ -1,0 +1,143 @@
+<div class="flex flex-col min-h-screen">
+    <div class="flex-1">
+        <app-headerbar></app-headerbar>
+
+        <div class="p-5 grid grid-cols-1">
+            <div class="overflow-x-auto scrollbar-horizontal">
+                <div class="flex gap-[30px] pb-5">
+                    <app-card-audit title="Finding Status">
+                        <app-card-item
+                            title="Total Finding"
+                            [data]="auditFindingDashboard.countAuditFinding"
+                            auditType="Finding"
+                            src="../../../assets/icons/finding.svg"
+                            alt="Audit Finding Icon"
+                            bgColor="#0284c7"
+                        >
+                        </app-card-item>
+                        <app-card-item
+                            title="Open"
+                            [data]="auditFindingDashboard.statusOpen"
+                            auditType="Finding"
+                            src="../../../assets/icons/tested.svg"
+                            alt="Open Icon"
+                            bgColor="#eab308"
+                        >
+                        </app-card-item>
+                        <app-card-item
+                            title="Closed"
+                            [data]="auditFindingDashboard.statusClosed"
+                            auditType="Finding"
+                            src="../../../assets/icons/lha.svg"
+                            alt="Closed Icon"
+                            bgColor="#65a30d"
+                        >
+                        </app-card-item>
+                    </app-card-audit>
+                    <app-card-audit title="Follow Up Status">
+                        <app-card-item
+                            *ngIf="auditFindingDashboard.calculationStatus"
+                            title="On Track"
+                            [data]="auditFindingDashboard.calculationStatus.onTrack"
+                            src="../../../assets/icons/shuffle.svg"
+                            alt="On Track"
+                            bgColor="#eab308"
+                        >
+                        </app-card-item>
+                        <app-card-item
+                            title="Over Due"
+                            [data]="auditFindingDashboard.calculationStatus.overDue"
+                            src="../../../assets/icons/exclamation.svg"
+                            alt="Over Due"
+                            bgColor="#dc2626"
+                        >
+                        </app-card-item>
+                        <app-card-item
+                            *ngIf="auditFindingDashboard.calculationStatus"
+                            title="Finish"
+                            [data]="auditFindingDashboard.calculationStatus.finish"
+                            src="../../../assets/icons/flag.svg"
+                            alt="Finish"
+                            bgColor="#10b981"
+                        >
+                        </app-card-item>
+                    </app-card-audit>
+                    <app-card-chart
+                        *ngIf="!(role === 'AUDITEE' || role === 'DT')"
+                        title="Classification"
+                        subtitle="Based on classification"
+                    >
+                        <app-pie-chart
+                            [data]="classificationDashboard"
+                        >
+                        </app-pie-chart>
+                    </app-card-chart>
+                    <app-card-chart
+                        *ngIf="!(role === 'AUDITEE' || role === 'DT')"
+                        title="Auditee"
+                        subtitle="Based on Dinas"
+                    >
+                        <app-bar-chart
+                            [data]="auditFindingDashboard.chart"
+                        >
+                        </app-bar-chart>
+                    </app-card-chart>
+                </div>
+            </div>
+        </div>
+
+        <div class="px-5">
+            <div class="bg-white w-full shadow shadow-neutral-300 rounded-md pb-2 flex flex-col gap-2.5">
+                <div class="border-b border-gray-200 text-gray-500">
+                    <ul class="flex flex-wrap -mb-px text-sm font-medium text-center">
+                        <li *ngIf="!(role === 'AUDITEE' || role === 'DT')" class="mr-2">
+                            <button 
+                                class="inline-block px-6 py-5 border-b hover:bg-slate-100 hover:text-lime-600" 
+                                type="button"
+                                [class]="activeTabs['daftarTemuanSementara'] ? 'text-lime-600 border-lime-600 b-2' : ''" 
+                                (click)="setActiveTabs('daftarTemuanSementara')"
+                            >
+                                <fa-icon [icon]="faMagnifyingGlass" class="mr-2"></fa-icon>
+                                Daftar Temuan Sementara
+                            </button>
+                        </li>
+                        <li class="mr-2">
+                            <button 
+                                class="inline-block px-6 py-5 border-b hover:bg-slate-100 hover:text-lime-600" 
+                                type="button"
+                                [class]="activeTabs['auditFinding'] ? 'text-lime-600 border-lime-600 b-2' : ''" 
+                                (click)="setActiveTabs('auditFinding')"
+                            >
+                                <fa-icon [icon]="faFileCircleQuestion" class="mr-2"></fa-icon>
+                                Audit Finding
+                            </button>
+                        </li>
+                        <li class="mr-2">
+                            <button 
+                                class="inline-block px-6 py-5 border-b hover:bg-slate-100 hover:text-lime-600" 
+                                type="button"
+                                [class]="activeTabs['auditProgress'] ? 'text-lime-600 border-lime-600 b-2' : ''" 
+                                (click)="setActiveTabs('auditProgress')"
+                            >
+                                <fa-icon [icon]="faForward" class="mr-2"></fa-icon>
+                                Audit Progress
+                            </button>
+                        </li>
+                    </ul>
+                </div>
+
+                <div *ngIf="activeTabs['daftarTemuanSementara']">
+                    <app-temporary-finding-tab></app-temporary-finding-tab>
+                </div>
+                <div *ngIf="activeTabs['auditFinding']">
+                    <app-audit-finding-tab></app-audit-finding-tab>
+                </div>
+                <div *ngIf="activeTabs['auditProgress']">
+                    <app-audit-progress-tab></app-audit-progress-tab>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <app-footer></app-footer>
+</div>

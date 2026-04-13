@@ -1,0 +1,120 @@
+<div class="flex flex-col min-h-screen">
+    <div class="flex-1">
+        <app-headerbar></app-headerbar>
+
+        <div class="p-5 grid grid-cols-1">
+            <div class="flex gap-[30px] pb-5 overflow-x-auto scrollbar-horizontal">
+                <app-card-audit title="Audit Program Status">
+                    <app-card-item
+                        title="Open"
+                        [data]="auditProgramDashboard.statusOpen"
+                        auditType="Program"
+                        src="../../../assets/icons/tested.svg"
+                        alt="Open Icon"
+                        bgColor="#65a30d"
+                    >
+                    </app-card-item>
+                    <app-card-item
+                        title="Need Update By Lead"
+                        [data]="auditProgramDashboard.statusNeedUpdateByLead"
+                        auditType="Program"
+                        src="../../../assets/icons/approve.svg"
+                        alt="Approval Icon"
+                        bgColor="#6b7280"
+                    >
+                    </app-card-item>
+                    <app-card-item
+                        title="Need Review"
+                        [data]="auditProgramDashboard.statusNeedReview"
+                        auditType="Program"
+                        src="../../../assets/icons/approve.svg"
+                        alt="Approval Icon"
+                        bgColor="#2b389c"
+                    >
+                    </app-card-item>
+                    <app-card-item
+                        title="Reviewed"
+                        [data]="auditProgramDashboard.statusReviewed"
+                        auditType="Program"
+                        src="../../../assets/icons/approve.svg"
+                        alt="Approval Icon"
+                        bgColor="#eab308"
+                    >
+                    </app-card-item>
+                    <app-card-item
+                        title="Need Update By Supervisor"
+                        [data]="auditProgramDashboard.statusNeedUpdateBySupervisor"
+                        auditType="Program"
+                        src="../../../assets/icons/approve.svg"
+                        alt="Approval Icon"
+                        bgColor="#374151"
+                    >
+                    </app-card-item>
+                    <app-card-item
+                        title="Approved"
+                        [data]="auditProgramDashboard.statusApproved"
+                        auditType="Program"
+                        src="../../../assets/icons/approve.svg"
+                        alt="Approval Icon"
+                        bgColor="#10b981"
+                    >
+                    </app-card-item>
+                </app-card-audit>
+            </div>
+        </div>
+
+        <div class="px-5">
+            <div class="bg-white w-full shadow shadow-neutral-300 rounded-md pb-2 flex flex-col gap-2.5">
+                <div class="border-b border-gray-200 text-gray-500">
+                    <ul class="flex flex-wrap -mb-px text-sm font-medium text-center">
+                        <li class="mr-2">
+                            <button 
+                                class="inline-block px-8 py-5 border-b hover:bg-slate-100 hover:text-lime-600" 
+                                type="button"
+                                [class]="activeTabs['all'] ? 'text-lime-600 border-lime-600 b-2' : ''" 
+                                (click)="setActiveTabs('all')"
+                            >
+                                <fa-icon [icon]="faBorderAll" class="mr-2"></fa-icon>
+                                All
+                            </button>
+                        </li>
+                        <li class="mr-2">
+                            <button 
+                                class="inline-block px-6 py-5 border-b hover:bg-slate-100 hover:text-lime-600" 
+                                type="button"
+                                [class]="activeTabs['needReview'] ? 'text-lime-600 border-lime-600 b-2' : ''" 
+                                (click)="setActiveTabs('needReview')"
+                            >
+                                <fa-icon [icon]="faClipboardCheck" class="mr-2"></fa-icon>
+                                Need Review
+                            </button>
+                        </li>
+                        <li class="mr-2">
+                            <button 
+                                class="inline-block px-6 py-5 border-b hover:bg-slate-100 hover:text-lime-600" 
+                                type="button"
+                                [class]="activeTabs['needApproval'] ? 'text-lime-600 border-lime-600 b-2' : ''" 
+                                (click)="setActiveTabs('needApproval')"
+                            >
+                                <fa-icon [icon]="faClipboardCheck" class="mr-2"></fa-icon>
+                                Need Approval
+                            </button>
+                        </li>
+                    </ul>
+                </div>
+
+                <div *ngIf="activeTabs['all']">
+                    <app-all-tab></app-all-tab>
+                </div>
+                <div *ngIf="activeTabs['needReview']">
+                    <app-need-review-tab></app-need-review-tab>
+                </div>
+                <div *ngIf="activeTabs['needApproval']">
+                    <app-need-approval-tab></app-need-approval-tab>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <app-footer></app-footer>
+</div>

@@ -1,0 +1,17 @@
+version: "3.6"
+services:
+  audit_ti_frontend:
+    image: ti/audit-ti-frontend:latest
+    container_name: audit-ti-frontend
+    restart: always
+    ports:
+      - "3020:80"
+    environment:
+      APPLICATION_PORT: 3020
+      NODE_ENV: prod
+    networks:
+      - microservice_network
+networks:
+  microservice_network:
+    external:
+      name: microservice_global_network

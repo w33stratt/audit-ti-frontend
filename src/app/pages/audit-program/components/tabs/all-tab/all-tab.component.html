@@ -1,0 +1,351 @@
+<div class="px-5 py-5 flex justify-between items-center">
+    <div class="text-xl font-bold">Audit Program</div>
+    <div class="flex gap-3 items-center">
+        <app-search
+            [filterList]="filterList"
+            [paginationForm]="paginationForm"
+            (getDataEvent)="getAuditProgramData($event)"
+        >
+        </app-search>
+
+        <button *ngIf="role === 'LEADER'" (click)="showProgramModal()" class="bg-sky-600 text-white px-5 h-11 rounded-md hover:bg-sky-500">
+            <fa-icon [icon]="faPlus"></fa-icon>
+            Add Program
+        </button>
+
+        <app-toggle-my-project
+            *ngIf="role === 'SUPERVISOR' || role === 'LEADER' || role === 'MEMBER'"
+            [abstractControl]="myProjectStatus"
+        >
+        </app-toggle-my-project>
+    </div>
+</div>
+<div class="grid grid-cols-1 px-5">
+    <div class="relative overflow-x-auto mb-5 scrollbar-horizontal">
+        <table class="w-full text-sm text-left text-gray-500">
+            <thead class="text-xs text-gray-700 uppercase bg-[#F5F5F5]">
+                <tr class="border-b-2">
+                    <th nowrap="nowrap" scope="col" class="px-6 py-3 border w-0">
+                        NO
+                    </th>
+                    <th nowrap="nowrap" scope="col" class="px-6 py-3 border">
+                        YEAR
+                        <span class="space-x-2 ml-6">
+                            <fa-icon (click)="onSorting('year', 'desc')" [ngClass]="{ 'text-green-500': fieldNameActive === 'year-desc' }" [icon]="faArrowDown" class="cursor-pointer"></fa-icon>
+                            <fa-icon (click)="onSorting('year', 'asc')" [ngClass]="{ 'text-green-500': fieldNameActive === 'year-asc' }" [icon]="faArrowUp" class="cursor-pointer"></fa-icon>
+                        </span>
+                    </th>
+                    <th nowrap="nowrap" scope="col" class="px-6 py-3 border min-w-[300px]">
+                        SUBJECT
+                        <span class="space-x-2 ml-6">
+                            <fa-icon (click)="onSorting('subject', 'desc')" [ngClass]="{ 'text-green-500': fieldNameActive === 'subject-desc' }" [icon]="faArrowDown" class="cursor-pointer"></fa-icon>
+                            <fa-icon (click)="onSorting('subject', 'asc')" [ngClass]="{ 'text-green-500': fieldNameActive === 'subject-asc' }" [icon]="faArrowUp" class="cursor-pointer"></fa-icon>
+                        </span>
+                    </th>
+                    <th nowrap="nowrap" scope="col" class="px-6 py-3 border">
+                        NO PENGUJIAN
+                        <span class="space-x-2 ml-6">
+                            <fa-icon (click)="onSorting('number', 'desc')" [ngClass]="{ 'text-green-500': fieldNameActive === 'number-desc' }" [icon]="faArrowDown" class="cursor-pointer"></fa-icon>
+                            <fa-icon (click)="onSorting('number', 'asc')" [ngClass]="{ 'text-green-500': fieldNameActive === 'number-asc' }" [icon]="faArrowUp" class="cursor-pointer"></fa-icon>
+                        </span>
+                    </th>
+                    <th nowrap="nowrap" scope="col" class="px-6 py-3 border min-w-[400px]">
+                        JUDUL PENGUJIAN
+                        <span class="space-x-2 ml-6">
+                            <fa-icon (click)="onSorting('title', 'desc')" [ngClass]="{ 'text-green-500': fieldNameActive === 'title-desc' }" [icon]="faArrowDown" class="cursor-pointer"></fa-icon>
+                            <fa-icon (click)="onSorting('title', 'asc')" [ngClass]="{ 'text-green-500': fieldNameActive === 'title-asc' }" [icon]="faArrowUp" class="cursor-pointer"></fa-icon>
+                        </span>
+                    </th>
+                    <th nowrap="nowrap" scope="col" class="px-6 py-3 border">
+                        EXAMINE TYPE
+                        <span class="space-x-2 ml-6">
+                            <fa-icon (click)="onSorting('examineType', 'desc')" [ngClass]="{ 'text-green-500': fieldNameActive === 'examineType-desc' }" [icon]="faArrowDown" class="cursor-pointer"></fa-icon>
+                            <fa-icon (click)="onSorting('examineType', 'asc')" [ngClass]="{ 'text-green-500': fieldNameActive === 'examineType-asc' }" [icon]="faArrowUp" class="cursor-pointer"></fa-icon>
+                        </span>
+                    </th>
+                    <th nowrap="nowrap" scope="col" class="px-6 py-3 border">
+                        EXAMINER
+                    </th>
+                    <th nowrap="nowrap" scope="col" class="px-6 py-3 border">
+                        APPROVAL STATUS
+                        <span class="space-x-2 ml-6">
+                            <fa-icon (click)="onSorting('approvalStatus', 'desc')" [ngClass]="{ 'text-green-500': fieldNameActive === 'approvalStatus-desc' }" [icon]="faArrowDown" class="cursor-pointer"></fa-icon>
+                            <fa-icon (click)="onSorting('approvalStatus', 'asc')" [ngClass]="{ 'text-green-500': fieldNameActive === 'approvalStatus-asc' }" [icon]="faArrowUp" class="cursor-pointer"></fa-icon>
+                        </span>
+                    </th>
+                    <!-- <th nowrap="nowrap" scope="col" class="px-6 py-3 border">
+                        STATUS
+                        <span class="space-x-2 ml-6">
+                            <fa-icon (click)="onSorting('status', 'desc')" [ngClass]="{ 'text-green-500': fieldNameActive === 'status-desc' }" [icon]="faArrowDown" class="cursor-pointer"></fa-icon>
+                            <fa-icon (click)="onSorting('status', 'asc')" [ngClass]="{ 'text-green-500': fieldNameActive === 'status-asc' }" [icon]="faArrowUp" class="cursor-pointer"></fa-icon>
+                        </span>
+                    </th> -->
+                    <th nowrap="nowrap" scope="col" class="px-6 py-3 border w-0">
+                        ACTIONS
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngIf="auditProgramData?.length === 0">
+                    <td class="px-6 py-4 text-center" colspan="11">
+                        No data
+                    </td>
+                </tr>
+                <tr *ngFor="let auditProgramItem of auditProgramData; let i = index" class="bg-white border-b-2">
+                    <td class="px-6 py-4">
+                        {{ rowsPerPage * (meta.currentPage - 1) + i + 1 }}
+                    </td>
+                    <td class="px-6 py-4">
+                        {{ auditProgramItem.summaries.plans.year }}
+                    </td>
+                    <td class="px-6 py-4">
+                        {{ auditProgramItem.summaries.subject }}
+                    </td>
+                    <td class="px-6 py-4">
+                        {{ auditProgramItem.number }}
+                    </td>
+                    <td class="px-6 py-4">
+                        {{ auditProgramItem.title }}
+                    </td>
+                    <td class="px-6 py-4">
+                        <div 
+                            class="text-white px-4 py-1 rounded-full w-max"
+                            [ngClass]="{
+                                'bg-amber-500': auditProgramItem.examineType === 'TEST_OF_CONTROL',
+                                'bg-[#0891b2]': auditProgramItem.examineType === 'SUBSTANSIF'
+                            }"
+                        >
+                            {{ auditProgramItem.examineType | removeSpecialCharacter }}
+                        </div>
+                    </td>
+                    <td class="px-6 py-4">
+                        <div class="flex space-x-3">
+                            <div *ngFor="let examiner of auditProgramItem.examinersProfil; let i = index" class="flex w-max gap-2">
+                                <span class="rounded-full flex w-fit">
+                                    <img class="w-9 h-9 rounded-full my-auto" [src]="examiner.photo" alt="user photo">
+                                </span>
+                                <span class="flex flex-col">
+                                    <div class="text-black">{{ examiner.name }}</div>
+                                    <div class="text-neutral-400 text-xs">{{ examiner.email }}</div>
+                                </span>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4">
+                        <div 
+                            class="text-white px-4 py-1 rounded-full w-max"
+                            [ngClass]="{
+                                'bg-[#2b389c]': auditProgramItem.approvalStatus === 'NEED_REVIEW',
+                                'bg-gray-500': auditProgramItem.approvalStatus === 'NEED_UPDATE_BY_LEAD',
+                                'bg-gray-700': auditProgramItem.approvalStatus === 'NEED_UPDATE_BY_SUPERVISOR',
+                                'bg-yellow-500': auditProgramItem.approvalStatus === 'REVIEWED',
+                                'bg-[#10b981]': auditProgramItem.approvalStatus === 'WAITING_OF_TESTING'
+                            }"
+                        >
+                            {{ auditProgramItem.approvalStatus | programApprovalStatus | removeSpecialCharacter }}
+                            <fa-icon 
+                                *ngIf="
+                                    auditProgramItem.approvalStatus === 'NEED_UPDATE_BY_LEAD' ||
+                                    auditProgramItem.approvalStatus === 'NEED_UPDATE_BY_SUPERVISOR' ||
+                                    auditProgramItem.approvalStatus === 'REJECTED'
+                                "
+                                (click)="showReasonOfRejectModal(auditProgramItem.reasonsRejection)"
+                                [icon]="faInfoCircle" 
+                                class="ml-2 cursor-pointer"
+                            >
+                            </fa-icon>
+                        </div>
+                    </td>
+                    <!-- <td class="px-6 py-4">
+                        <div 
+                            class="text-white px-4 py-1 rounded-full w-max"
+                            [ngClass]="{
+                                'bg-[#65a30d]': auditProgramItem.status === 'OPEN',
+                                'bg-[#0891b2]': auditProgramItem.status === 'TESTED'
+                            }"
+                        >
+                            {{ auditProgramItem.status | removeSpecialCharacter }}
+                        </div>
+                    </td> -->
+                    <td class="px-6 py-4">
+                        <div class="flex gap-1.5">
+                            <app-tooltip name="Reminder" *ngIf="auditProgramItem.createdBy === userInfo.personalNumber">
+                                <span (click)="sendEmailNotification(auditProgramItem.uniqueId)" class="bg-slate-200 w-8 h-8 flex items-center justify-center rounded-md cursor-pointer border-2 hover:text-amber-400 hover:border-amber-200">
+                                    <fa-icon [icon]="faBell"></fa-icon>
+                                </span>
+                            </app-tooltip>
+                            <app-tooltip name="Detail">
+                                <span [routerLink]="'detail/' + auditProgramItem.uniqueId + '?status=program'" class="bg-slate-200 w-8 h-8 flex items-center justify-center rounded-md cursor-pointer border-2 hover:text-green-400 hover:border-green-200">
+                                    <fa-icon [icon]="faEye"></fa-icon>
+                                </span>
+                            </app-tooltip>
+                            <app-tooltip name="Edit" *ngIf="(auditProgramItem.createdBy === userInfo.personalNumber && (auditProgramItem.approvalStatus === 'NEED_REVIEW' || auditProgramItem.approvalStatus === 'NEED_UPDATE_BY_LEAD'))">
+                                <span 
+                                    [routerLink]="'edit/' + auditProgramItem.uniqueId + '?status=program'" 
+                                    class="bg-slate-200 w-8 h-8 flex items-center justify-center rounded-md cursor-pointer border-2 hover:text-blue-400 hover:border-blue-200"
+                                >
+                                    <fa-icon [icon]="faPencil"></fa-icon>
+                                </span>
+                            </app-tooltip>
+                            <app-tooltip name="Detail" *ngIf="auditProgramItem.createdBy === userInfo.personalNumber">
+                                <span  (click)="deleteAuditProgram(auditProgramItem.uniqueId)" class="bg-slate-200 w-8 h-8 flex items-center justify-center rounded-md cursor-pointer border-2 hover:text-red-400 hover:border-red-200">
+                                    <fa-icon [icon]="faTrash"></fa-icon>
+                                </span>
+                            </app-tooltip>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    
+    <app-pagination
+        *ngIf="auditProgramData?.length !== 0"
+        [meta]="meta"
+        [filterObject]="filterObject"
+        (getDataEvent)="updatePagination($event)"
+    >
+    </app-pagination>
+</div>
+
+<app-loading *ngIf="isLoading"></app-loading>
+
+<!-- Add Program Modal -->
+<app-modal
+    *ngIf="isProgramModalActive"
+    title="Create Audit Program"
+>
+    <!-- Modal Body -->
+    <app-modal-body>
+        <app-input-search-dropdown
+            id="auditSummary"
+            title="Audit Summary"
+            [abstractControl]="auditProgramForm.controls['summaryId']"
+            [isRequired]="true"
+            [items]="summaryNumberList"
+            placeholder="Search No Surat Tugas or Subject"
+            bindLabel="title"
+            bindValue="id"
+            (getEventData)="getSummaryNumberData($event)"
+            [loading]="isLoadingSelect"
+        >
+        </app-input-search-dropdown>
+        <app-input-number
+            id="programNumber"
+            title="Program Number"
+            placeholder="Program Number"
+            [abstractControl]="auditProgramForm.controls['number']"
+            [isRequired]="true"
+        >
+        </app-input-number>
+        <app-input-select 
+            id="examine"
+            title="Examine Type"
+            [abstractControl]="auditProgramForm.controls['examineType']"
+            [isRequired]="true"
+        >
+            <app-input-select-content *ngFor="let examineItem of examineDropdown; let i = index"
+                [value]="examineItem.key"
+                [title]="examineItem.value"
+            ></app-input-select-content>
+        </app-input-select>
+        <app-input-text
+            id="judulPengujian"
+            title="Judul Pengujian"
+            placeholder="Judul Pengujian"
+            [abstractControl]="auditProgramForm.controls['title']"
+            [isRequired]="true"
+        >
+        </app-input-text>
+        <app-input-number
+            id="plan"
+            title="Plan (days)"
+            placeholder="Input Plan Days"
+            [abstractControl]="auditProgramForm.controls['plan']"
+            [isRequired]="true"
+        >
+        </app-input-number>
+        <app-input-textarea
+            id="uraianPengujian"
+            title="Uraian Pengujian"
+            placeholder="Uraian Pengujian"
+            [abstractControl]="auditProgramForm.controls['description']"
+        >
+        </app-input-textarea>
+        <div class="flex items-end" *ngFor="let formItem of examinerForm?.controls; let i = index">
+            <app-input-select 
+                [id]="'penguji_' + (i + 1)"
+                [title]="'Penguji ' + (i + 1)"
+                [abstractControl]="formItem.controls['personalNumber']"
+                [isRequired]="true"
+                [isEnable]="auditProgramForm.value.summaryId ? true : false"
+                class="w-full"
+            >
+                <app-input-select-content *ngFor="let memberItem of memberDropdown; let i = index"
+                    [value]="memberItem.personalNumber"
+                    [title]="memberItem.name"
+                ></app-input-select-content>
+            </app-input-select>
+            <span 
+                (click)="examinerBtnAction(i)" 
+                class="w-12 h-11 ml-4 flex items-center justify-center rounded-full cursor-pointer border-2"
+                [class]="i === 0 ? 'text-green-500 hover:border-green-400' : 'text-red-500 hover:border-red-400'"
+            >
+                <fa-icon [icon]="i === 0 ? faPlus : faMinus"></fa-icon>
+            </span>
+        </div>
+    </app-modal-body>
+
+    <!-- Modal Footer -->
+    <app-modal-footer>
+        <button 
+            (click)="closeProgramModal()" 
+            type="button" class="text-white bg-red-600 hover:bg-red-500 rounded-md font-medium px-3 py-1 flex items-center justify-center gap-2"
+        >
+            <fa-icon [icon]="faXmark"></fa-icon>
+            Discard
+        </button>
+        <button 
+            (click)="onSubmitData()"
+            type="button" 
+            class="text-white bg-blue-600 hover:bg-blue-500 rounded-md font-medium px-3 py-1 flex items-center justify-center gap-2"
+            [class]="
+                auditProgramForm.invalid || examinerForm.invalid ?
+                    'bg-slate-300 pointer-events-none' : 
+                    'bg-blue-600 hover:bg-blue-500'
+            " 
+        >
+            Submit
+            <fa-icon [icon]="faAngleRight"></fa-icon>
+        </button>
+    </app-modal-footer>
+</app-modal>
+
+<!-- Reason Modal -->
+<app-modal
+    *ngIf="isReasonOfRejectModalActive"
+    title="Reason of reject"
+>
+<!-- Modal body -->
+    <app-modal-body>
+        <app-input-textarea
+            id="reason"
+            title="Reason of Reject"
+            placeholder="Reason of Reject"
+            [abstractControl]="reasonOfReject"
+            [isEnable]="false"
+        >
+        </app-input-textarea>
+    </app-modal-body>
+    <!-- Modal footer -->
+    <app-modal-footer>
+        <button 
+            (click)="closeReasonOfRejectModal()" 
+            type="button" 
+            class="text-white bg-red-600 hover:bg-red-500 rounded-md font-medium px-3 py-1 flex items-center justify-center gap-2"
+        >
+            <fa-icon [icon]="faXmark"></fa-icon>
+            Close
+        </button>
+    </app-modal-footer>
+</app-modal>

@@ -1,0 +1,86 @@
+<div class="flex flex-col min-h-screen">
+    <div class="flex-1">
+        <app-headerbar></app-headerbar>
+
+        <div class="px-5 pt-5">
+            <div class="bg-white w-full shadow shadow-neutral-300 rounded-md px-5 pb-3.5 flex flex-col gap-2.5">
+                <div class="py-5 flex justify-between items-center">
+                    <div class="text-xl font-bold">Manage Guidance</div>
+                    <div class="flex gap-3 items-center">
+                        <span routerLink="create" class="flex items-center bg-sky-600 text-white px-5 h-11 rounded-md hover:bg-sky-500 cursor-pointer">
+                            <fa-icon [icon]="faPlus"></fa-icon>
+                            Add Guidance
+                        </span>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-1 gap-3">
+                    <div class="relative overflow-x-auto">
+                        <table class="w-full text-sm text-left text-gray-500">
+                            <thead class="text-xs text-gray-700 uppercase bg-[#F5F5F5]">
+                                <tr class="border-b-2">
+                                    <th nowrap="nowrap" scope="col" class="px-6 py-3 border w-0">
+                                        NO
+                                    </th>
+                                    <th nowrap="nowrap" scope="col" class="px-6 py-3 border">
+                                        TITLE
+                                    </th>
+                                    <th nowrap="nowrap" scope="col" class="px-6 py-3 border w-0">
+                                        ACTION
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr *ngIf="guidanceData.length === 0">
+                                    <td class="px-6 py-4 text-center" colspan="3">
+                                        No data
+                                    </td>
+                                </tr>
+                                <tr *ngFor="let guidanceItem of guidanceData; let i = index"  class="bg-white border-b-2">
+                                    <td class="w-4 p-4">
+                                        {{ i + 1 }}
+                                    </td>
+                                    <td class="px-6 py-4">
+                                        {{ guidanceItem.title }}
+                                    </td>
+                                    <td class="px-6 py-4">
+                                        <div class="flex gap-1.5">
+                                            <app-tooltip name="Detail">
+                                                <span 
+                                                    [routerLink]="'detail/' + guidanceItem.uniqueId" 
+                                                    class="bg-slate-200 w-8 h-8 flex items-center justify-center rounded-md cursor-pointer border-2 hover:text-green-400 hover:border-green-200"
+                                                >
+                                                    <fa-icon [icon]="faEye"></fa-icon>
+                                                </span>
+                                            </app-tooltip>
+                                            <app-tooltip name="Edit">
+                                                <span 
+                                                    [routerLink]="'edit/' + guidanceItem.uniqueId" 
+                                                    class="bg-slate-200 w-8 h-8 flex items-center justify-center rounded-md cursor-pointer border-2 hover:text-blue-400 hover:border-blue-200"
+                                                >
+                                                    <fa-icon [icon]="faPencil"></fa-icon>
+                                                </span>
+                                            </app-tooltip>
+                                            <app-tooltip name="Delete">
+                                                <span 
+                                                    (click)="deleteGuidance(guidanceItem.uniqueId)"
+                                                    class="bg-slate-200 w-8 h-8 flex items-center justify-center rounded-md cursor-pointer border-2 hover:text-red-400 hover:border-red-200"
+                                                >
+                                                    <fa-icon [icon]="faTrash"></fa-icon>
+                                                </span>
+                                            </app-tooltip>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <app-footer></app-footer>
+</div>
+
+<app-loading *ngIf="isLoading"></app-loading>

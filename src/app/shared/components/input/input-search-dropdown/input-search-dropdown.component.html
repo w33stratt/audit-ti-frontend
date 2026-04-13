@@ -1,0 +1,14 @@
+<div class="relative">
+    <label class="block mb-2 text-sm font-medium text-gray-900">{{ title }} <span *ngIf="isRequired" class="text-red-600">*</span></label>
+    <ng-select 
+        [items]="items"
+        [bindLabel]="bindLabel"
+        [bindValue]="bindValue"
+        [formControl]="control"
+        [placeholder]="placeholder" 
+        [ngClass]="{ 'pointer-events-none bg-slate-100': !isEnable }"
+        (search)="onChangeQuery($event)"
+        [loading]="loading"
+    >
+    </ng-select>
+</div>

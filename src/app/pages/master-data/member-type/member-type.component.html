@@ -1,0 +1,117 @@
+<div class="flex flex-col min-h-screen">
+    <div class="flex-1">
+        <app-headerbar></app-headerbar>
+
+        <div class="px-5 pt-5">
+            <div class="bg-white w-full shadow shadow-neutral-300 rounded-md px-5 pb-3.5 flex flex-col gap-2.5">
+                <div class="py-5 flex justify-between items-center">
+                    <div class="text-xl font-bold">Member Type</div>
+                    <div class="flex gap-3 items-center">
+                        <button (click)="showMemberTypeModal('Create')" class="bg-sky-600 text-white px-5 h-11 rounded-md hover:bg-sky-500">
+                            <fa-icon [icon]="faPlus"></fa-icon>
+                            Add Member Type
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-1 gap-3">
+                    <div class="relative overflow-x-auto">
+                        <table class="w-full text-sm text-left text-gray-500">
+                            <thead class="text-xs text-gray-700 uppercase bg-[#F5F5F5]">
+                                <tr class="border-b-2">
+                                    <th nowrap="nowrap" scope="col" class="px-6 py-3 border w-0">
+                                        NO
+                                    </th>
+                                    <th nowrap="nowrap" scope="col" class="px-6 py-3 border">
+                                        MEMBER TYPE
+                                    </th>
+                                    <th nowrap="nowrap" scope="col" class="px-6 py-3 border w-0">
+                                        ACTIONS
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr *ngIf="memberTypeData?.length === 0">
+                                    <td class="px-6 py-4 text-center" colspan="9">
+                                        No data
+                                    </td>
+                                </tr>
+                                <tr *ngFor="let memberTypeItem of memberTypeData; let i = index" class="bg-white border-b-2">
+                                    <td class="px-6 py-4">
+                                        {{ i + 1 }}
+                                    </td>
+                                    <td class="px-6 py-4">
+                                        {{ memberTypeItem.name }}
+                                    </td>
+                                    <td class="px-6 py-4">
+                                        <div class="flex gap-1.5">
+                                            <span 
+                                                (click)="showMemberTypeModal('Edit', memberTypeItem)" 
+                                                class="bg-slate-200 w-8 h-8 flex items-center justify-center rounded-md cursor-pointer border-2 hover:text-blue-400 hover:border-blue-200"
+                                            >
+                                                <fa-icon [icon]="faPencil"></fa-icon>
+                                            </span>
+                                            <span 
+                                                *ngIf="!positionLock.includes(memberTypeItem.name)" 
+                                                (click)="deleteMemberType(memberTypeItem.uniqueId)" 
+                                                class="bg-slate-200 w-8 h-8 flex items-center justify-center rounded-md cursor-pointer border-2 hover:text-red-400 hover:border-red-200"
+                                            >
+                                                <fa-icon [icon]="faTrash"></fa-icon>
+                                            </span>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <app-footer></app-footer>
+</div>
+
+<app-loading *ngIf="isLoading"></app-loading>
+
+<!-- Add Member Type Modal -->
+<app-modal
+    *ngIf="isMemberTypeActive"
+    [title]="(actionType | titlecase) + ' Member Type'"
+>
+    <!-- Modal body -->
+    <app-modal-body>
+        <app-input-text
+            id="name"
+            title="Member Type"
+            placeholder="Member Type"
+            [abstractControl]="memberTypeForm.controls['name']"
+            [isRequired]="true"
+        >
+        </app-input-text>
+    </app-modal-body>
+    <!-- Modal footer -->
+    <app-modal-footer>
+        <button 
+            (click)="closeMemberTypeModal()" 
+            type="button" 
+            class="text-white bg-red-600 hover:bg-red-500 rounded-md font-medium px-3 py-1 flex items-center justify-center gap-2"
+        >
+            <fa-icon [icon]="faXmark"></fa-icon>
+            Discard
+        </button>
+        <button 
+            (click)="onSubmitData()" 
+            type="button" 
+            class="text-white rounded-md font-medium px-3 py-1 flex items-center justify-center gap-2"
+            [class]="
+                memberTypeForm.invalid ?
+                    'bg-slate-300 pointer-events-none' : 
+                    'bg-blue-600 hover:bg-blue-500'
+            " 
+        >
+            Submit
+            <fa-icon [icon]="faAngleRight"></fa-icon>
+        </button>
+    </app-modal-footer>
+</app-modal>

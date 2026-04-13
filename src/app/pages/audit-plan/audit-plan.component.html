@@ -1,0 +1,332 @@
+<div class="flex flex-col min-h-screen">
+    <div class="flex-1">
+        <app-headerbar></app-headerbar>
+
+        <div class="p-5 grid grid-cols-1">
+            <div class="flex gap-[30px] pb-5 overflow-x-auto scrollbar-horizontal">
+                <app-card-audit [title]="'Audit Request ' + yearSelected">
+                    <app-card-item
+                        title="Pending"
+                        [data]="auditPlanDashboard.requestPending"
+                        auditType="Plan"
+                        src="../../../assets/icons/clock.svg"
+                        alt="Clock Icon"
+                        bgColor="#eab308"
+                    >
+                    </app-card-item>
+                    <app-card-item
+                        title="Release"
+                        [data]="auditPlanDashboard.requestRelease"
+                        auditType="Plan"
+                        src="../../../assets/icons/shield.svg"
+                        alt="Shield Icon"
+                        bgColor="#65a30d"
+                    >
+                    </app-card-item>
+                </app-card-audit>
+                <app-card-audit [title]="'Audit Plan ' + yearSelected">
+                    <app-card-item
+                        title="Pending"
+                        [data]="auditPlanDashboard.planPending"
+                        auditType="Plan"
+                        src="../../../assets/icons/clock.svg"
+                        alt="Clock Icon"
+                        bgColor="#eab308"
+                    >
+                    </app-card-item>
+                    <app-card-item
+                        title="Release"
+                        [data]="auditPlanDashboard.planRelease"
+                        auditType="Plan"
+                        src="../../../assets/icons/shield.svg"
+                        alt="Shield Icon"
+                        bgColor="#65a30d"
+                    >
+                    </app-card-item>
+                </app-card-audit>
+                <app-card-chart
+                    title="Year Audit Plan"
+                    subtitle="Based on number audit plan in year"
+                >
+                    <app-bar-chart
+                        [data]="auditPlanDashboard.chart"
+                    >
+                    </app-bar-chart>
+                </app-card-chart>
+            </div>
+        </div>
+
+        <div class="px-5">
+            <div class="bg-white w-full shadow shadow-neutral-300 rounded-md px-5 pb-2 flex flex-col gap-2.5">
+                <div class="py-5 flex justify-between items-center">
+                    <div class="text-xl font-bold">Audit Plan</div>
+                    <div class="flex gap-3 items-center">
+                        <app-search
+                            [filterList]="filterList"
+                            [paginationForm]="paginationForm"
+                            (getDataEvent)="getAuditPlanData($event)"
+                        >
+                        </app-search>
+
+                        <button *ngIf="role === 'SUPERVISOR'" (click)="showPlanModal('Create')" class="bg-sky-600 text-white px-5 h-11 rounded-md hover:bg-sky-500">
+                            <fa-icon [icon]="faPlus"></fa-icon>
+                            Add Plan
+                        </button>
+
+                        <app-toggle-my-project
+                            *ngIf="role === 'SUPERVISOR'"
+                            [abstractControl]="myProjectStatus"
+                        >
+                        </app-toggle-my-project>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-1">
+                    <div class="relative overflow-x-auto mb-5 scrollbar-horizontal">
+                        <table class="w-full text-sm text-left text-gray-500">
+                            <thead class="text-xs text-gray-700 uppercase bg-[#F5F5F5]">
+                                <tr class="border-b-2">
+                                    <th nowrap="nowrap" scope="col" class="px-6 py-3 border w-0">
+                                        NO
+                                    </th>
+                                    <th nowrap="nowrap" scope="col" class="px-6 py-3 border">
+                                        AUDIT NUMBER
+                                        <span class="space-x-2 ml-6">
+                                            <fa-icon (click)="onSorting('auditNum', 'desc')" [ngClass]="{ 'text-green-500': fieldNameActive === 'auditNum-desc' }" [icon]="faArrowDown" class="cursor-pointer"></fa-icon>
+                                            <fa-icon (click)="onSorting('auditNum', 'asc')" [ngClass]="{ 'text-green-500': fieldNameActive === 'auditNum-asc' }" [icon]="faArrowUp" class="cursor-pointer"></fa-icon>
+                                        </span>
+                                    </th>
+                                    <th nowrap="nowrap" scope="col" class="px-6 py-3 border min-w-[300px]">
+                                        SUBJECT
+                                        <span class="space-x-2 ml-6">
+                                            <fa-icon (click)="onSorting('subject', 'desc')" [ngClass]="{ 'text-green-500': fieldNameActive === 'subject-desc' }" [icon]="faArrowDown" class="cursor-pointer"></fa-icon>
+                                            <fa-icon (click)="onSorting('subject', 'asc')" [ngClass]="{ 'text-green-500': fieldNameActive === 'subject-asc' }" [icon]="faArrowUp" class="cursor-pointer"></fa-icon>
+                                        </span>
+                                    </th>
+                                    <th nowrap="nowrap" scope="col" class="px-6 py-3 border min-w-[500px]">
+                                        OBJECTIVE
+                                        <span class="space-x-2 ml-6">
+                                            <fa-icon (click)="onSorting('objective', 'desc')" [ngClass]="{ 'text-green-500': fieldNameActive === 'objective-desc' }" [icon]="faArrowDown" class="cursor-pointer"></fa-icon>
+                                            <fa-icon (click)="onSorting('objective', 'asc')" [ngClass]="{ 'text-green-500': fieldNameActive === 'objective-asc' }" [icon]="faArrowUp" class="cursor-pointer"></fa-icon>
+                                        </span>
+                                    </th>
+                                    <th nowrap="nowrap" scope="col" class="px-6 py-3 border">
+                                        YEAR
+                                        <span class="space-x-2 ml-6">
+                                            <fa-icon (click)="onSorting('year', 'desc')" [ngClass]="{ 'text-green-500': fieldNameActive === 'year-desc' }" [icon]="faArrowDown" class="cursor-pointer"></fa-icon>
+                                            <fa-icon (click)="onSorting('year', 'asc')" [ngClass]="{ 'text-green-500': fieldNameActive === 'year-asc' }" [icon]="faArrowUp" class="cursor-pointer"></fa-icon>
+                                        </span>
+                                    </th>
+                                    <th nowrap="nowrap" scope="col" class="px-6 py-3 border">
+                                        PERIOD
+                                        <span class="space-x-2 ml-6">
+                                            <fa-icon (click)="onSorting('period', 'desc')" [ngClass]="{ 'text-green-500': fieldNameActive === 'period-desc' }" [icon]="faArrowDown" class="cursor-pointer"></fa-icon>
+                                            <fa-icon (click)="onSorting('period', 'asc')" [ngClass]="{ 'text-green-500': fieldNameActive === 'period-asc' }" [icon]="faArrowUp" class="cursor-pointer"></fa-icon>
+                                        </span>
+                                    </th>
+                                    <th nowrap="nowrap" scope="col" class="px-6 py-3 border">
+                                        TYPE
+                                        <span class="space-x-2 ml-6">
+                                            <fa-icon (click)="onSorting('category', 'desc')" [ngClass]="{ 'text-green-500': fieldNameActive === 'category-desc' }" [icon]="faArrowDown" class="cursor-pointer"></fa-icon>
+                                            <fa-icon (click)="onSorting('category', 'asc')" [ngClass]="{ 'text-green-500': fieldNameActive === 'category-asc' }" [icon]="faArrowUp" class="cursor-pointer"></fa-icon>
+                                        </span>
+                                    </th>
+                                    <th nowrap="nowrap" scope="col" class="px-6 py-3 border">
+                                        STATUS
+                                        <span class="space-x-2 ml-6">
+                                            <fa-icon (click)="onSorting('status', 'desc')" [ngClass]="{ 'text-green-500': fieldNameActive === 'status-desc' }" [icon]="faArrowDown" class="cursor-pointer"></fa-icon>
+                                            <fa-icon (click)="onSorting('status', 'asc')" [ngClass]="{ 'text-green-500': fieldNameActive === 'status-asc' }" [icon]="faArrowUp" class="cursor-pointer"></fa-icon>
+                                        </span>
+                                    </th>
+                                    <th *ngIf="role === 'SUPERVISOR'" nowrap="nowrap" scope="col" class="px-6 py-3 border w-0">
+                                        ACTIONS
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr *ngIf="auditPlanData?.length === 0">
+                                    <td class="px-6 py-4 text-center" colspan="9">
+                                        No data
+                                    </td>
+                                </tr>
+                                <tr *ngFor="let auditPlanItem of auditPlanData; let i = index" class="bg-white border-b-2">
+                                    <td class="px-6 py-4">
+                                        {{ rowsPerPage * (meta.currentPage - 1) + i + 1 }}
+                                    </td>
+                                    <th scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap">
+                                        {{ auditPlanItem.auditNum }}
+                                    </th>
+                                    <td class="px-6 py-4">
+                                        {{ auditPlanItem.subject }}
+                                    </td>
+                                    <td class="px-6 py-4">
+                                        {{ auditPlanItem.objective }}
+                                    </td>
+                                    <td class="px-6 py-4">
+                                        {{ auditPlanItem.year }}
+                                    </td>
+                                    <td class="px-6 py-4">
+                                        {{ auditPlanItem.period }}
+                                    </td>
+                                    <td class="px-6 py-4">
+                                        <div 
+                                            [ngClass]="{
+                                                'bg-lime-600': auditPlanItem.category === 'AUDIT_PLAN',
+                                                'bg-sky-600': auditPlanItem.category === 'AUDIT_REQUEST',
+                                            }"
+                                            class="text-white px-4 py-1 rounded-full w-max"
+                                        >
+                                            {{ auditPlanItem.category | removeSpecialCharacter }}
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4">
+                                        <div 
+                                            [ngClass]="{
+                                                'bg-orange-500': auditPlanItem.status === 'PENDING',
+                                                'bg-teal-600': auditPlanItem.status === 'RELEASE',
+                                            }"
+                                            class="text-white px-4 py-1 rounded-full w-max"
+                                        >
+                                            {{ auditPlanItem.status }}
+                                        </div>
+                                    </td>
+                                    <td *ngIf="auditPlanItem.createdBy === userInfo.personalNumber" class="px-6 py-4">
+                                        <div class="flex gap-1.5 justify-end">
+                                            <app-tooltip name="Release" *ngIf="auditPlanItem.status === 'RELEASE'">
+                                                <span (click)="createAuditSummary(auditPlanItem)" class="bg-slate-200 w-8 h-8 flex items-center justify-center rounded-md cursor-pointer border-2 hover:text-green-400 hover:border-green-200">
+                                                    <fa-icon [icon]="faFile"></fa-icon>
+                                                </span>
+                                            </app-tooltip>
+                                            <app-tooltip name="Edit" *ngIf="auditPlanItem.status !== 'RELEASE'">
+                                                <span (click)="showPlanModal('Edit', auditPlanItem)" class="bg-slate-200 w-8 h-8 flex items-center justify-center rounded-md cursor-pointer border-2 hover:text-blue-400 hover:border-blue-200">
+                                                    <fa-icon [icon]="faPencil"></fa-icon>
+                                                </span>
+                                            </app-tooltip>
+                                            <app-tooltip name="Delete">
+                                                <span (click)="deleteAuditPlan(auditPlanItem.uniqueId)" class="bg-slate-200 w-8 h-8 flex items-center justify-center rounded-md cursor-pointer border-2 hover:text-red-400 hover:border-red-200">
+                                                    <fa-icon [icon]="faTrash"></fa-icon>
+                                                </span>
+                                            </app-tooltip>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <app-pagination
+                        *ngIf="auditPlanData?.length !== 0"
+                        [meta]="meta"
+                        [filterObject]="filterObject"
+                        (getDataEvent)="updatePagination($event)"
+                    >
+                    </app-pagination>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <app-footer></app-footer>
+</div>
+
+<app-loading *ngIf="isLoading"></app-loading>
+
+<!-- Add Plan Modal -->
+<app-modal
+    *ngIf="isPlanModalActive"
+    [title]="(actionType | titlecase) + ' Audit Plan'"
+>
+    <!-- Modal body -->
+    <app-modal-body>
+        <app-input-text
+            id="auditNumber"
+            title="Audit Number"
+            placeholder="Audit Number"
+            [abstractControl]="auditPlanForm.controls['auditNum']"
+            [isRequired]="true"
+        >
+        </app-input-text>
+        <app-input-number
+            id="year"
+            title="Year"
+            placeholder="Year"
+            [abstractControl]="auditPlanForm.controls['year']"
+            [isRequired]="true"
+        >
+        </app-input-number>
+        <app-input-text
+            id="subject"
+            title="Subject"
+            placeholder="Subject"
+            [abstractControl]="auditPlanForm.controls['subject']"
+            [isRequired]="true"
+        >
+        </app-input-text>
+        <app-input-textarea
+            id="objective"
+            title="Objective"
+            placeholder="Objective"
+            [abstractControl]="auditPlanForm.controls['objective']"
+        >
+        </app-input-textarea>
+        <app-input-select 
+            id="period"
+            title="Period"
+            [abstractControl]="auditPlanForm.controls['period']"
+            [isRequired]="true"
+        >
+            <app-input-select-content *ngFor="let periodItem of periodDropdown; let i = index"
+                [value]="periodItem.key"
+                [title]="periodItem.value"
+            ></app-input-select-content>
+        </app-input-select>
+        <app-input-select 
+            id="type"
+            title="Type"
+            [abstractControl]="auditPlanForm.controls['category']"
+            [isRequired]="true"
+        >
+            <app-input-select-content *ngFor="let categoryItem of categoryDropdown; let i = index"
+                [value]="categoryItem.key"
+                [title]="categoryItem.value"
+            ></app-input-select-content>
+        </app-input-select>
+        <app-input-select 
+            id="status"
+            title="Status"
+            [abstractControl]="auditPlanForm.controls['status']"
+            [isRequired]="true"
+            [isEnable]="auditPlanEditData.status !== 'RELEASE'"
+        >
+            <app-input-select-content *ngFor="let statusItem of statusDropdown; let i = index"
+                [value]="statusItem.key"
+                [title]="statusItem.value"
+            ></app-input-select-content>
+        </app-input-select>
+        <span *ngIf="auditPlanForm.value.status === 'RELEASE'" class="px-2 text-xs italic text-gray-500">Note: Data tidak bisa diupdate setelah release</span>
+    </app-modal-body>
+    <!-- Modal footer -->
+    <app-modal-footer>
+        <button 
+            (click)="closePlanModal()" 
+            type="button" 
+            class="text-white bg-red-600 hover:bg-red-500 rounded-md font-medium px-3 py-1 flex items-center justify-center gap-2"
+        >
+            <fa-icon [icon]="faXmark"></fa-icon>
+            Discard
+        </button>
+        <button 
+            (click)="onSubmitData()" 
+            type="button" 
+            class="text-white rounded-md font-medium px-3 py-1 flex items-center justify-center gap-2"
+            [class]="
+                auditPlanForm.invalid ?
+                    'bg-slate-300 pointer-events-none' : 
+                    'bg-blue-600 hover:bg-blue-500'
+            " 
+        >
+            Submit
+            <fa-icon [icon]="faAngleRight"></fa-icon>
+        </button>
+    </app-modal-footer>
+</app-modal>

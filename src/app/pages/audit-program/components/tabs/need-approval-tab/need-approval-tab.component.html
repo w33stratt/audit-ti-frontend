@@ -1,0 +1,183 @@
+<div *ngIf="role === 'CAE' && needApprovalData.length > 0" class="px-5 pt-3 flex items-center gap-3">
+    <button
+        (click)="toggleSelectAll()"
+        class="border border-sky-500 px-5 py-1 rounded-xl"
+        [class]="isSelectAllActive ? 'text-white bg-sky-500' : 'hover:bg-gray-100'"
+    >
+        Select Item For Approval
+    </button>
+    <button 
+        *ngIf="isSelectAllActive && auditProgramSelectedArray.length"
+        (click)="approveAll()"
+        class="border border-green-500 px-5 py-1 rounded-xl hover:bg-green-500 hover:text-white"
+    >
+        Approve
+    </button>
+</div>
+<div [class]="role === 'CAE' && needApprovalData.length > 0 ? 'pb-5 pt-3' : 'py-5'" class="px-5 flex justify-between items-center">
+    <div class="text-xl font-bold">Need Approval</div>
+    <div class="flex gap-3 items-center">
+        <app-search
+            [filterList]="filterList"
+            [paginationForm]="paginationForm"
+            (getDataEvent)="getNeedApprovalData($event)"
+        >
+        </app-search>
+
+        <app-toggle-my-project
+            *ngIf="role === 'SUPERVISOR' || role === 'LEADER' || role === 'MEMBER'"
+            [abstractControl]="myProjectStatus"
+        >
+        </app-toggle-my-project>
+    </div>
+</div>
+<div class="grid grid-cols-1 px-5">
+    <div class="relative overflow-x-auto mb-5 scrollbar-horizontal">
+        <table class="w-full text-sm text-left text-gray-500">
+            <thead class="text-xs text-gray-700 uppercase bg-[#F5F5F5]">
+                <tr class="border-b-2">
+                    <th nowrap="nowrap" scope="col" class="px-6 py-3 border w-0">
+                        NO
+                    </th>
+                    <th *ngIf="isSelectAllActive" nowrap="nowrap" scope="col" class="px-6 py-3 border w-0">
+                        {{ '' }}
+                    </th>
+                    <th nowrap="nowrap" scope="col" class="px-6 py-3 border">
+                        YEAR
+                        <span class="space-x-2 ml-6">
+                            <fa-icon (click)="onSorting('year', 'desc')" [ngClass]="{ 'text-green-500': fieldNameActive === 'year-desc' }" [icon]="faArrowDown" class="cursor-pointer"></fa-icon>
+                            <fa-icon (click)="onSorting('year', 'asc')" [ngClass]="{ 'text-green-500': fieldNameActive === 'year-asc' }" [icon]="faArrowUp" class="cursor-pointer"></fa-icon>
+                        </span>
+                    </th>
+                    <th nowrap="nowrap" scope="col" class="px-6 py-3 border min-w-[300px]">
+                        SUBJECT
+                        <span class="space-x-2 ml-6">
+                            <fa-icon (click)="onSorting('subject', 'desc')" [ngClass]="{ 'text-green-500': fieldNameActive === 'subject-desc' }" [icon]="faArrowDown" class="cursor-pointer"></fa-icon>
+                            <fa-icon (click)="onSorting('subject', 'asc')" [ngClass]="{ 'text-green-500': fieldNameActive === 'subject-asc' }" [icon]="faArrowUp" class="cursor-pointer"></fa-icon>
+                        </span>
+                    </th>
+                    <th nowrap="nowrap" scope="col" class="px-6 py-3 border">
+                        NO PENGUJIAN
+                        <span class="space-x-2 ml-6">
+                            <fa-icon (click)="onSorting('number', 'desc')" [ngClass]="{ 'text-green-500': fieldNameActive === 'number-desc' }" [icon]="faArrowDown" class="cursor-pointer"></fa-icon>
+                            <fa-icon (click)="onSorting('number', 'asc')" [ngClass]="{ 'text-green-500': fieldNameActive === 'number-asc' }" [icon]="faArrowUp" class="cursor-pointer"></fa-icon>
+                        </span>
+                    </th>
+                    <th nowrap="nowrap" scope="col" class="px-6 py-3 border min-w-[400px]">
+                        JUDUL PENGUJIAN
+                        <span class="space-x-2 ml-6">
+                            <fa-icon (click)="onSorting('title', 'desc')" [ngClass]="{ 'text-green-500': fieldNameActive === 'title-desc' }" [icon]="faArrowDown" class="cursor-pointer"></fa-icon>
+                            <fa-icon (click)="onSorting('title', 'asc')" [ngClass]="{ 'text-green-500': fieldNameActive === 'title-asc' }" [icon]="faArrowUp" class="cursor-pointer"></fa-icon>
+                        </span>
+                    </th>
+                    <th nowrap="nowrap" scope="col" class="px-6 py-3 border">
+                        EXAMINE TYPE
+                        <span class="space-x-2 ml-6">
+                            <fa-icon (click)="onSorting('examineType', 'desc')" [ngClass]="{ 'text-green-500': fieldNameActive === 'examineType-desc' }" [icon]="faArrowDown" class="cursor-pointer"></fa-icon>
+                            <fa-icon (click)="onSorting('examineType', 'asc')" [ngClass]="{ 'text-green-500': fieldNameActive === 'examineType-asc' }" [icon]="faArrowUp" class="cursor-pointer"></fa-icon>
+                        </span>
+                    </th>
+                    <th nowrap="nowrap" scope="col" class="px-6 py-3 border">
+                        EXAMINER
+                    </th>
+                    <!-- <th nowrap="nowrap" scope="col" class="px-6 py-3 border">
+                        STATUS
+                        <span class="space-x-2 ml-6">
+                            <fa-icon (click)="onSorting('status', 'desc')" [ngClass]="{ 'text-green-500': fieldNameActive === 'status-desc' }" [icon]="faArrowDown" class="cursor-pointer"></fa-icon>
+                            <fa-icon (click)="onSorting('status', 'asc')" [ngClass]="{ 'text-green-500': fieldNameActive === 'status-asc' }" [icon]="faArrowUp" class="cursor-pointer"></fa-icon>
+                        </span>
+                    </th> -->
+                    <th nowrap="nowrap" scope="col" class="px-6 py-3 border w-0">
+                        ACTIONS
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngIf="needApprovalData?.length === 0">
+                    <td class="px-6 py-4 text-center" colspan="11">
+                        No data
+                    </td>
+                </tr>
+                <tr *ngFor="let needApprovalItem of needApprovalData; let i = index" class="bg-white border-b-2">
+                    <td class="px-6 py-4">
+                        {{ rowsPerPage * (meta.currentPage - 1) + i + 1 }}
+                    </td>
+                    <td *ngIf="isSelectAllActive" class="px-6 py-4">
+                        <input type="checkbox" class="cursor-pointer" (click)="onSelectProject(needApprovalItem)">
+                    </td>
+                    <td class="px-6 py-4">
+                        {{ needApprovalItem.summaries.plans.year }}
+                    </td>
+                    <td class="px-6 py-4">
+                        {{ needApprovalItem.summaries.subject }}
+                    </td>
+                    <td class="px-6 py-4">
+                        {{ needApprovalItem.number }}
+                    </td>
+                    <td class="px-6 py-4">
+                        {{ needApprovalItem.title }}
+                    </td>
+                    <td class="px-6 py-4">
+                        <div 
+                            class="text-white px-4 py-1 rounded-full w-max"
+                            [ngClass]="{
+                                'bg-amber-500': needApprovalItem.examineType === 'TEST_OF_CONTROL',
+                                'bg-[#0891b2]': needApprovalItem.examineType === 'SUBSTANSIF'
+                            }"
+                        >
+                            {{ needApprovalItem.examineType | removeSpecialCharacter }}
+                        </div>
+                    </td>
+                    <td class="px-6 py-4">
+                        <div class="flex space-x-3">
+                            <div *ngFor="let examiner of needApprovalItem.examinersProfil; let i = index" class="flex w-max gap-2">
+                                <span class="rounded-full flex w-fit">
+                                    <img class="w-9 h-9 rounded-full my-auto" [src]="examiner.photo" alt="user photo">
+                                </span>
+                                <span class="flex flex-col">
+                                    <div class="text-black">{{ examiner.name }}</div>
+                                    <div class="text-neutral-400 text-xs">{{ examiner.email }}</div>
+                                </span>
+                            </div>
+                        </div>
+                    </td>
+                    <!-- <td class="px-6 py-4">
+                        <div 
+                            class="text-white px-4 py-1 rounded-full w-max"
+                            [ngClass]="{
+                                'bg-[#65a30d]': needApprovalItem.status === 'OPEN',
+                                'bg-[#0891b2]': needApprovalItem.status === 'TESTED'
+                            }"
+                        >
+                            {{ needApprovalItem.status | removeSpecialCharacter }}
+                        </div>
+                    </td> -->
+                    <td class="px-6 py-4">
+                        <div class="flex gap-1.5">
+                            <app-tooltip name="Detail">
+                                <span [routerLink]="'detail/' + needApprovalItem.uniqueId + '?status=program'" class="bg-slate-200 w-8 h-8 flex items-center justify-center rounded-md cursor-pointer border-2 hover:text-green-400 hover:border-green-200">
+                                    <fa-icon [icon]="faEye"></fa-icon>
+                                </span>
+                            </app-tooltip>
+                            <app-tooltip name="Edit">
+                                <span *ngIf="role === 'CAE'" [routerLink]="'edit/' + needApprovalItem.uniqueId + '?status=program'" class="bg-slate-200 w-8 h-8 flex items-center justify-center rounded-md cursor-pointer border-2 hover:text-blue-400 hover:border-blue-200">
+                                    <fa-icon [icon]="faPencil"></fa-icon>
+                                </span>
+                            </app-tooltip>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    
+    <app-pagination
+        *ngIf="needApprovalData?.length !== 0"
+        [meta]="meta"
+        [filterObject]="filterObject"
+        (getDataEvent)="updatePagination($event)"
+    >
+    </app-pagination>
+</div>
+
+<app-loading *ngIf="isLoading"></app-loading>

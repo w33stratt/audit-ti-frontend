@@ -1,0 +1,13 @@
+<div>
+    <label *ngIf="title" class="block mb-2 text-sm font-medium text-gray-900">{{ title }} <span *ngIf="isRequired" class="text-red-600">*</span></label>
+    <select 
+        aria-label="id"
+        [name]="id" 
+        [class]="isEnable ? 'cursor-pointer' : 'bg-slate-100 pointer-events-none'"
+        [formControl]="control"
+        class="border h-11 text-sm rounded-lg focus:border-green-500 block w-full p-2.5"
+    >
+        <option selected disabled class="text-[#a9afba]">Select {{ title }}</option>
+        <option *ngFor="let option of options" [ngValue]="option.value" class="cursor-pointer">{{ option.title }}</option>
+    </select>
+</div>

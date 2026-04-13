@@ -1,0 +1,18 @@
+<div>
+    <label 
+        class="block mb-2 text-sm font-medium text-gray-900"
+    >
+        {{ title }} 
+        <span *ngIf="isRequired" class="text-red-600">*</span>
+        <span *ngIf="id === 'kondisi' || id === 'dampak'" class="text-gray-500 italic text-xs"> (min. 50 character)</span>
+    </label>
+    <textarea 
+        [rows]="rows" 
+        [cols]="cols" 
+        [placeholder]="placeholder"
+        class="border text-sm rounded-lg bg-dbx-neutral-50 focus:border-green-500 block w-full p-2.5" 
+        [ngClass]="{'bg-slate-100' : !isEnable}"
+        [formControl]="control"
+        [readonly]="!isEnable"
+    ></textarea>
+</div>

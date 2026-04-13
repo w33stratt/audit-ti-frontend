@@ -1,0 +1,149 @@
+<div class="flex flex-col min-h-screen">
+    <div class="flex-1">
+        <app-headerbar></app-headerbar>
+
+        <div class="px-5 pt-5">
+            <div class="bg-white w-full shadow shadow-neutral-300 rounded-md px-5 pb-3.5 flex flex-col gap-2.5">
+                <div class="py-5 flex justify-between items-center">
+                    <div class="text-xl font-bold">Summary Status</div>
+                    <div class="flex gap-3 items-center">
+                        <button (click)="showStatusModal('Create')" class="bg-sky-600 text-white px-5 h-11 rounded-md hover:bg-sky-500">
+                            <fa-icon [icon]="faPlus"></fa-icon>
+                            Add Status
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-1 gap-3">
+                    <div class="relative overflow-x-auto">
+                        <table class="w-full text-sm text-left text-gray-500">
+                            <thead class="text-xs text-gray-700 uppercase bg-[#F5F5F5]">
+                                <tr class="border-b-2">
+                                    <th nowrap="nowrap" scope="col" class="px-6 py-3 border w-0">
+                                        NO
+                                    </th>
+                                    <th nowrap="nowrap" scope="col" class="px-6 py-3 border w-0">
+                                        ICON
+                                    </th>
+                                    <th nowrap="nowrap" scope="col" class="px-6 py-3 border">
+                                        STATUS NAME
+                                    </th>
+                                    <th nowrap="nowrap" scope="col" class="px-6 py-3 border w-0">
+                                        ACTIONS
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr *ngIf="summaryStatusData?.length === 0">
+                                    <td class="px-6 py-4 text-center" colspan="9">
+                                        No data
+                                    </td>
+                                </tr>
+                                <tr *ngFor="let summaryStatusItem of summaryStatusData; let i = index" class="bg-white border-b-2">
+                                    <td class="px-6 py-4">
+                                        {{ i + 1 }}
+                                    </td>
+                                    <td class="px-6 py-4">
+                                        <div 
+                                            class="w-10 h-10 text-white rounded-md flex justify-center items-center text-xl"
+                                            [style.background-color]="summaryStatusItem.color"
+                                        >
+                                            <img [src]="showImageUrl + summaryStatusItem.icon" [alt]="summaryStatusItem.name + ' Icon'" class="w-5 mx-auto">
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4">
+                                        {{ summaryStatusItem.name }}
+                                    </td>
+                                    <td class="px-6 py-4">
+                                        <div class="flex gap-1.5">
+                                            <span (click)="showStatusModal('Edit', summaryStatusItem)" class="bg-slate-200 w-8 h-8 flex items-center justify-center rounded-md cursor-pointer border-2 hover:text-blue-400 hover:border-blue-200">
+                                                <fa-icon [icon]="faPencil"></fa-icon>
+                                            </span>
+                                            <span (click)="deleteSummaryStatus(summaryStatusItem.uniqueId)" class="bg-slate-200 w-8 h-8 flex items-center justify-center rounded-md cursor-pointer border-2 hover:text-red-400 hover:border-red-200">
+                                                <fa-icon [icon]="faTrash"></fa-icon>
+                                            </span>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <app-footer></app-footer>
+</div>
+
+<app-loading *ngIf="isLoading"></app-loading>
+
+<!-- Add Plan Modal -->
+<app-modal
+    *ngIf="isSummaryStatusActive"
+    [title]="(actionType | titlecase) + ' Summary Status'"
+>
+    <!-- Modal body -->
+    <app-modal-body>
+        <div class="grid grid-cols-2 gap-3">
+            <app-input-text
+                id="name"
+                title="Status Name"
+                placeholder="Status Name"
+                [abstractControl]="summaryStatusForm.controls['name']"
+                [isRequired]="true"
+            >
+            </app-input-text>
+            <app-input-color
+                id="color"
+                title="Color"
+                placeholder="Color"
+                [abstractControl]="summaryStatusForm.controls['color']"
+                [isRequired]="true"
+            >
+            </app-input-color>
+        </div>
+        <app-input-upload-file
+            id="icon"
+            title="Icon"
+            text="Upload a icon"
+            allowedExtension="PNG, JPEG, JPG"
+            [isRequired]="true"
+            (onFileChangeEvent)="onFileChange($event)"
+        >
+        </app-input-upload-file>
+        <div *ngIf="fileUrl" class="flex space-x-2">
+            <span class="italic text-xs text-gray-500">*preview</span>
+            <div 
+                class="p-2 rounded-lg h-11 w-11 flex justify-center items-center"
+                [style.background-color]="summaryStatusForm.value.color"
+            >
+                <img [src]="fileUrl" alt="Input Icon">
+            </div>
+        </div>
+    </app-modal-body>
+    <!-- Modal footer -->
+    <app-modal-footer>
+        <button 
+            (click)="closeStatusModal()" 
+            type="button" 
+            class="text-white bg-red-600 hover:bg-red-500 rounded-md font-medium px-3 py-1 flex items-center justify-center gap-2"
+        >
+            <fa-icon [icon]="faXmark"></fa-icon>
+            Discard
+        </button>
+        <button 
+            (click)="onSubmitData()" 
+            type="button" 
+            class="text-white rounded-md font-medium px-3 py-1 flex items-center justify-center gap-2"
+            [class]="
+                summaryStatusForm.invalid ?
+                    'bg-slate-300 pointer-events-none' : 
+                    'bg-blue-600 hover:bg-blue-500'
+            " 
+        >
+            Submit
+            <fa-icon [icon]="faAngleRight"></fa-icon>
+        </button>
+    </app-modal-footer>
+</app-modal>

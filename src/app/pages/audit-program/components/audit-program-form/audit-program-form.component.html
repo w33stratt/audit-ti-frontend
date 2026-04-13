@@ -1,0 +1,284 @@
+<div class="px-5 pt-5">
+    <div class="bg-white shadow shadow-neutral-300">
+        <div class="p-4 border-b rounded-t">
+            <h1 class="text-xl font-semibold text-gray-900">
+                {{ isAuditProgram ? title : 'Detail Audit Testing' }}
+            </h1>
+        </div>
+        <div class="grid grid-cols-2 gap-5 px-6 pt-6 pb-10">
+            <div class="flex flex-col gap-3">
+                <app-input-search-dropdown
+                    id="auditSummary"
+                    title="Audit Summary"
+                    [abstractControl]="auditProgramForm.controls['summaryId']"
+                    [isRequired]="true"
+                    [isEnable]="isEnable && !auditProgramUniqueId"
+                    [items]="summaryNumberList"
+                    placeholder="Search No Surat Tugas or Subject"
+                    bindLabel="title"
+                    bindValue="id"
+                >
+                </app-input-search-dropdown>
+                <app-input-number
+                    id="programNumber"
+                    title="Program Number"
+                    [isEnable]="isEnable && (
+                        role === 'LEADER' && (auditProgramDetailData.approvalStatus === 'NEED_REVIEW' || auditProgramDetailData.approvalStatus === 'NEED_UPDATE_BY_LEAD')
+                    )"
+                    placeholder="Program Number"
+                    [abstractControl]="auditProgramForm.controls['number']"
+                    [isRequired]="true"
+                >
+                </app-input-number>
+                <app-input-select 
+                    id="examine"
+                    title="Examine Type"
+                    [isEnable]="isEnable && (
+                        role === 'LEADER' && (auditProgramDetailData.approvalStatus === 'NEED_REVIEW' || auditProgramDetailData.approvalStatus === 'NEED_UPDATE_BY_LEAD')
+                    )"
+                    [abstractControl]="auditProgramForm.controls['examineType']"
+                    [isRequired]="true"
+                >
+                    <app-input-select-content *ngFor="let examineItem of examineDropdown; let i = index"
+                        [value]="examineItem.key"
+                        [title]="examineItem.value"
+                    ></app-input-select-content>
+                </app-input-select>
+                <app-input-text
+                    id="judulPengujian"
+                    title="Judul Pengujian"
+                    placeholder="Judul Pengujian"
+                    [isEnable]="isEnable && (
+                        role === 'LEADER' && (auditProgramDetailData.approvalStatus === 'NEED_REVIEW' || auditProgramDetailData.approvalStatus === 'NEED_UPDATE_BY_LEAD')
+                    )"
+                    [abstractControl]="auditProgramForm.controls['title']"
+                    [isRequired]="true"
+                >
+                </app-input-text>
+                <app-input-number
+                    id="plan"
+                    title="Plan (days)"
+                    placeholder="Input Plan Days"
+                    [isEnable]="isEnable && (
+                        role === 'LEADER' && (auditProgramDetailData.approvalStatus === 'NEED_REVIEW' || auditProgramDetailData.approvalStatus === 'NEED_UPDATE_BY_LEAD')
+                    )"
+                    [abstractControl]="auditProgramForm.controls['plan']"
+                    [isRequired]="true"
+                >
+                </app-input-number>
+                <app-input-number
+                    id="actual"
+                    title="Actual (days)"
+                    placeholder="Input Actual Days"
+                    [isEnable]="isEnable && (
+                        isExaminerAssign && (auditProgramDetailData.approvalStatus === 'WAITING_OF_TESTING' || auditProgramDetailData.approvalStatus === 'REJECTED')
+                    )"
+                    [abstractControl]="auditProgramForm.controls['actual']"
+                >
+                </app-input-number>
+                <app-input-textarea
+                    id="uraianPengujian"
+                    title="Uraian Pengujian"
+                    placeholder="Uraian Pengujian"
+                    [isEnable]="isEnable && (
+                        role === 'LEADER' && (auditProgramDetailData.approvalStatus === 'NEED_REVIEW' || auditProgramDetailData.approvalStatus === 'NEED_UPDATE_BY_LEAD')
+                    )"
+                    [abstractControl]="auditProgramForm.controls['description']"
+                >
+                </app-input-textarea>
+                <div class="flex items-end" *ngFor="let formItem of examinerForm?.controls; let i = index">
+                    <app-input-select 
+                        [id]="'penguji_' + (i + 1)"
+                        [title]="'Penguji ' + (i + 1)"
+                        [abstractControl]="formItem.controls['personalNumber']"
+                        [isRequired]="true"
+                        [isEnable]="
+                            (auditProgramForm.value.summaryId && isEnable) && 
+                            (role === 'LEADER' && (auditProgramDetailData.approvalStatus === 'NEED_REVIEW' || auditProgramDetailData.approvalStatus === 'NEED_UPDATE_BY_LEAD'))
+                        "
+                        class="w-full"
+                    >
+                        <app-input-select-content *ngFor="let memberItem of memberDropdown; let i = index"
+                            [value]="memberItem.personalNumber"
+                            [title]="memberItem.name"
+                        ></app-input-select-content>
+                    </app-input-select>
+                    <span 
+                        *ngIf="isEnable && (role === 'LEADER' && (auditProgramDetailData.approvalStatus === 'NEED_REVIEW' || auditProgramDetailData.approvalStatus === 'NEED_UPDATE_BY_LEAD'))"
+                        (click)="examinerBtnAction(i)" 
+                        class="w-11 h-11 ml-4 flex items-center justify-center rounded-full cursor-pointer border-2"
+                        [class]="i === 0 ? 'text-green-500 hover:border-green-400' : 'text-red-500 hover:border-red-400'"
+                    >
+                        <fa-icon [icon]="i === 0 ? faPlus : faMinus"></fa-icon>
+                    </span>
+                </div>
+                <app-input-textarea
+                    *ngIf="!isAuditProgram"
+                    id="uraianHasilPengujian"
+                    title="Uraian Hasil Pengujian"
+                    placeholder="Uraian Hasil Pengujian"
+                    [isEnable]="isEnable && (
+                        (isExaminerAssign && (auditProgramDetailData.approvalStatus === 'WAITING_OF_TESTING' || auditProgramDetailData.approvalStatus === 'REJECTED'))
+                    )"
+                    [abstractControl]="auditProgramForm.controls['testResult']"
+                >
+                </app-input-textarea>
+                <app-input-select 
+                    *ngIf="!isAuditProgram"
+                    id="conclusion"
+                    title="Kesimpulan Pengujian"
+                    [isEnable]="isEnable && (
+                        (isExaminerAssign && (auditProgramDetailData.approvalStatus === 'WAITING_OF_TESTING' || auditProgramDetailData.approvalStatus === 'REJECTED'))
+                    )"
+                    [abstractControl]="auditProgramForm.controls['conclusion']"
+                    [isRequired]="true"
+                >
+                    <app-input-select-content *ngFor="let conclusionItem of conclusionDropdown; let i = index"
+                        [value]="conclusionItem.key"
+                        [title]="conclusionItem.value"
+                    ></app-input-select-content>
+                </app-input-select>
+                <app-input-select 
+                    *ngIf="!isAuditProgram"
+                    id="status"
+                    title="Status Pemeriksaan"
+                    [isEnable]="isEnable && (
+                        (isExaminerAssign && (auditProgramDetailData.approvalStatus === 'WAITING_OF_TESTING' || auditProgramDetailData.approvalStatus === 'REJECTED'))
+                    )"
+                    [abstractControl]="auditProgramForm.controls['status']"
+                    [isRequired]="true"
+                >
+                    <app-input-select-content *ngFor="let statusItem of statusDropdown; let i = index"
+                        [value]="statusItem.key"
+                        [title]="statusItem.value"
+                    ></app-input-select-content>
+                </app-input-select>
+            </div>
+            <div class="flex flex-col gap-3">
+                <app-notes
+                    [isEnable]="isEnable && !(auditProgramDetailData.approvalStatus === 'APPROVED')"
+                    [notesData]="notesData"
+                    [isAuditProgram]="isAuditProgram"
+                    [auditProgramId]="auditProgramDetailData.id"
+                    (getDataEvent)="getAuditProgramById()"
+                >
+                </app-notes>
+            </div>
+        </div>
+    </div>
+
+    <div class="flex justify-end py-5 space-x-2 border-t border-gray-200 rounded-b place-content-center">
+        <button 
+            (click)="closeEditAudit()" 
+            type="button" 
+            class="text-white bg-red-600 hover:bg-red-500 rounded-md px-5 h-11 flex items-center justify-center gap-2"
+        >
+            <fa-icon [icon]="faAngleLeft"></fa-icon>
+            Back
+        </button>
+        <button 
+            *ngIf="isEnable && (
+                (role === 'SUPERVISOR' && (auditProgramDetailData.approvalStatus === 'NEED_REVIEW' || auditProgramDetailData.approvalStatus === 'NEED_UPDATE_BY_SUPERVISOR')) ||
+                (role === 'CAE' && auditProgramDetailData.approvalStatus === 'REVIEWED') ||
+                (role === 'LEADER' && auditProgramDetailData.approvalStatus === 'WAITING_OF_APPROVAL')
+            )"
+            (click)="showRejectModal()"
+            type="button" 
+            class="text-white bg-stone-500 hover:bg-stone-400 rounded-md px-5 h-11 flex items-center justify-center gap-2"
+        >
+            <fa-icon [icon]="faXmark"></fa-icon>
+            Reject
+        </button>
+        <button 
+            *ngIf="isEnable && (
+                (role === 'SUPERVISOR' && (auditProgramDetailData.approvalStatus === 'NEED_REVIEW' || auditProgramDetailData.approvalStatus === 'NEED_UPDATE_BY_SUPERVISOR')) ||
+                (role === 'CAE' && auditProgramDetailData.approvalStatus === 'REVIEWED') ||
+                (role === 'LEADER' && auditProgramDetailData.approvalStatus === 'WAITING_OF_APPROVAL')
+            )"
+            (click)="approveProgram()"
+            type="button" 
+            class="text-white bg-cyan-500 hover:bg-cyan-400 rounded-md px-5 h-11 flex items-center justify-center gap-2"
+        >
+            Approve
+            <fa-icon [icon]="faCircleCheck"></fa-icon>
+        </button>
+        <button 
+            *ngIf="isEnable && (
+                (role === 'MEMBER' && (auditProgramDetailData.approvalStatus === 'WAITING_OF_TESTING' || auditProgramDetailData.approvalStatus === 'REJECTED'))
+            )"
+            (click)="onSaveData()" 
+            type="button" 
+            class="text-white rounded-md px-5 h-11 flex items-center justify-center gap-2"
+            [class]="
+                auditProgramForm.invalid ||
+                (role === 'MEMBER' && !(auditProgramForm.value.actual && auditProgramForm.value.testResult)) ?
+                    'bg-slate-300 pointer-events-none' : 
+                    'bg-orange-600 hover:bg-orange-500'
+            " 
+        >
+            <fa-icon [icon]="faFloppyDisk"></fa-icon>
+            Save
+        </button>
+        <button 
+            *ngIf="isEnable && (
+                (role === 'MEMBER' && (auditProgramDetailData.approvalStatus === 'WAITING_OF_TESTING' || auditProgramDetailData.approvalStatus === 'REJECTED')) || 
+                (role === 'LEADER' && (auditProgramDetailData.approvalStatus === 'NEED_REVIEW' || auditProgramDetailData.approvalStatus === 'NEED_UPDATE_BY_LEAD'))
+            )"
+            (click)="onSubmitData()" 
+            type="button" 
+            class="text-white rounded-md px-5 h-11 flex items-center justify-center gap-2"
+            [class]="
+                auditProgramForm.invalid ||
+                (role === 'MEMBER' && !(auditProgramForm.value.actual && auditProgramForm.value.testResult)) ?
+                    'bg-slate-300 pointer-events-none' : 
+                    'bg-blue-600 hover:bg-blue-500'
+            " 
+        >
+            Submit
+            <fa-icon [icon]="faAngleRight"></fa-icon>
+        </button>
+    </div>
+</div>
+
+<app-loading *ngIf="isLoading"></app-loading>
+
+<!-- Reject Modal -->
+<app-modal
+    *ngIf="isRejectModalActive"
+    title="Reason of reject"
+>
+<!-- Modal body -->
+    <app-modal-body>
+        <app-input-textarea
+            id="reason"
+            title="Reason of Reject"
+            placeholder="Reason of Reject"
+            [abstractControl]="reasonOfReject"
+        >
+        </app-input-textarea>
+    </app-modal-body>
+    <!-- Modal footer -->
+    <app-modal-footer>
+        <button 
+            (click)="closeRejectModal()" 
+            type="button" 
+            class="text-white bg-red-600 hover:bg-red-500 rounded-md font-medium px-3 py-1 flex items-center justify-center gap-2"
+        >
+            <fa-icon [icon]="faXmark"></fa-icon>
+            Discard
+        </button>
+        <button 
+            (click)="rejectProgram()" 
+            type="button" 
+            class="text-white rounded-md font-medium px-3 py-1 flex items-center justify-center gap-2"
+            [class]="
+                reasonOfReject.invalid ?
+                    'bg-slate-300 pointer-events-none' : 
+                    'bg-blue-600 hover:bg-blue-500'
+            " 
+        >
+            Submit
+            <fa-icon [icon]="faAngleRight"></fa-icon>
+        </button>
+    </app-modal-footer>
+</app-modal>

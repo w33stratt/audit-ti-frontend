@@ -1,0 +1,63 @@
+<label class="block mb-2 text-sm font-medium text-gray-900">{{ title }} <span *ngIf="isRequired" class="text-red-600">*</span></label>
+<div class="flex gap-2">
+    <div [ngClass]="{'bg-slate-100' : !isEnable}" class="border p-3 w-full rounded-md flex flex-col justify-center gap-3">
+        <div class="" *ngFor="let content of contentForm.controls; let i = index">
+            <div class="flex flex-row relative px-40 justify-center">
+                <!-- Update and delete image -->
+                <img
+                    class="m-2 w-full"
+                    [src]="content.value.includes('/') ? content.value : (mediaUrlV2 + '?filename=' + content.value + '&bucketname=audit-ti')" 
+                    [alt]="content.value.includes('/') ? content.value : (mediaUrlV2 + '?filename=' + content.value + '&bucketname=audit-ti') + ' - IMAGE DELETED'"
+                >
+                <input
+                    #fileImage
+                    type="file"
+                    style="display: none"
+                    (change)="onAddImage($event, i)"
+                />
+                <div *ngIf="isEnable" class="flex flex-row p-4 rounded-sm justify-end items-start w-full h-full gap-1 opacity-0 absolute hover:opacity-100 duration-300 transition-all" >
+                    <button 
+                        (click)="fileImage.click()"
+                        type="button" 
+                        class="w-8 h-8 flex items-center justify-center rounded-md border-2 border-blue-200 text-blue-900 hover:bg-blue-200 bg-blue-50"
+                    >
+                        <fa-icon [icon]="faPencil"></fa-icon>
+                    </button>
+                    <button 
+                        (click)="deleteImage(i)"
+                        type="button" 
+                        class="w-8 h-8 flex items-center justify-center rounded-md border-2 border-red-200 text-red-900 hover:bg-red-200 bg-red-50"
+                    >
+                        <fa-icon [icon]="faTrash"></fa-icon>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Upload Image -->
+        <input
+            #AddFileImage
+            type="file"
+            style="display: none"
+            (input)="onAddImage($event)"
+        />
+        <div *ngIf="isEnable" class="flex flex-row gap-2">
+            <app-tooltip name="Image" class="mt-5">
+                <span 
+                    (click)="AddFileImage.click()"
+                    class="bg-slate-200 w-8 h-8 flex items-center justify-center rounded-md cursor-pointer border-2 hover:text-green-400 hover:border-green-200"
+                >
+                    <fa-icon [icon]="faPhotoFilm"></fa-icon>
+                </span>
+            </app-tooltip>
+        </div>
+    </div>
+    <app-tooltip name="Reset" *ngIf="isEnable">
+        <span 
+            (click)="resetForm()"
+            class="w-8 h-8 flex items-center justify-center rounded-md cursor-pointer border-2 border-red-200 text-red-900 hover:bg-red-200 bg-red-50"
+        >
+            <fa-icon [icon]="faXmark"></fa-icon>
+        </span>
+    </app-tooltip>
+</div>

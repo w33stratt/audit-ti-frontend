@@ -1,0 +1,85 @@
+<header class="mr-4 px-5 pt-5 pb-3 w-full bg-[#F5F5F5] sticky top-0 z-30">
+  <nav class="mb-2">
+    <div class="flex justify-between mx-auto">
+      <app-breadcrumb></app-breadcrumb>
+      
+      <div class="relative">
+        <div class="flex items-center ">
+          <button *ngIf="role !== 'ADMINISTRATOR'" (click)="toggleNotification()" aria-label="bell" class="duration-200 rounded-xl h-12 w-12 mx-1 grid place-content-center hover:ring-4 hover:ring-gray-300 relative">
+            <span class="mx-2">
+              <fa-icon [icon]="faBell"></fa-icon>
+              <div *ngIf="notificationDataLength > 0" class="bg-red-600 flex justify-center items-center w-6 h-6 rounded-full absolute top-0 right-0 border border-white text-white text-xs">
+                {{ notificationDataLength }}
+              </div>
+            </span>
+          </button>
+          <button (click)="toggleLogout()" aria-label="cog" class="duration-200 rounded-xl h-12 w-12 mx-1 grid place-content-center hover:ring-4 hover:ring-gray-300 relative">
+            <span class="mx-2">
+              <fa-icon [icon]="faCog"></fa-icon>
+            </span>
+          </button>
+          <div class="mx-2">
+            <div (click)="toggleUserDescription()" class="flex duration-200 mr-3 text-sm rounded-full border-2 border-gray-700 hover:ring-4 hover:ring-gray-300 cursor-pointer">
+              <img class="w-9 h-9 rounded-full" [src]="userInfo.personalImage" alt="user photo">
+            </div>
+          </div>
+          <div (click)="toggleListUserRoles()" class="user-badge flex items-center hover:translate-x-1 duration-200">
+            <div class="badge-name">
+              {{ role }}
+            </div>
+          </div>
+        </div>
+        <div *ngIf="isLogoutActive" (click)="logout()" class="flex justify-between items-center bg-gray-600 hover:bg-gray-500 rounded-xl px-1 sm:px-5 h-12 absolute mt-2 w-full text-white cursor-pointer">
+          <div class="flex flex-col">
+            <span class="">Logout</span>
+          </div>
+          <div class="flex items-center">
+            <fa-icon [icon]="faRightFromBracket"></fa-icon>
+          </div>
+        </div>
+        <div *ngIf="isListUserRolesActive && listUserRoles.length > 1" class="py-2 border border-gray-400 bg-white rounded-xl px-2 absolute mt-2 w-full text-black cursor-pointer shadow-lg">
+          <div class="flex flex-col">
+            <span *ngFor="let roleItem of listUserRoles" (click)="onRoleSelected(roleItem)" class="hover:bg-gray-600 hover:text-white w-full rounded-lg px-2 py-1 duration-100">{{ roleItem }}</span>
+          </div>
+        </div>
+        <div *ngIf="isUserDescriptionActive" class="p-3 border border-gray-400 bg-white rounded-xl absolute mt-2 w-full shadow-lg">
+          <div class="flex flex-col space-y-1">
+            <span class="text-gray-700 font-semibold">{{ userInfo.personalName}} ({{ userInfo.personalNumber }})</span>
+            <div class="flex flex-col">
+              <span class="text-gray-500 text-xs">Email : {{ userInfo.personalEmail }}</span>
+              <span class="text-gray-500 text-xs">Unit : {{ userInfo.personalUnit }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </nav>
+  <div [class]="!isNotificationActive ? 'hidden' : ''">
+    <div class="border-b-2 rounded-t-xl mx-4 sm:mx-0 w-full sm:w-[506px] bg-white sm:right-4 absolute z-20 pb-2 pt-2 px-2 flex items-center justify-between font-bold">
+      Notifications
+      <fa-icon (click)="toggleNotification()" [icon]="faXmark" class="text-gray-900 mr-4 w-4 cursor-pointer hover:text-red-400"></fa-icon>
+    </div>
+    <div class="max-h-[510px] flex flex-col items-start justify-between pb-1 absolute bg-white mx-4 sm:mx-0 w-full sm:w-[506px] sm:right-4 shadow-lg rounded-xl z-10 overflow-x-hidden">
+      <div class="flex flex-col w-full relative">
+        <div *ngIf="notificationData.length === 0" class="font-semibold py-4 mt-24 mb-12 text-center text-gray-400">
+          No data
+        </div>
+        <ul *ngIf="notificationData.length > 0" class="w-full rounded-xl pl-2 pr-[6px] mt-11">
+            <app-card-notification 
+              *ngFor="let notificationItem of notificationData; let i = index"
+              [data]="notificationItem"
+              (click)="onClickNotificatioItem()"
+              (onCheckCurrentRouteEvent)="onCheckCurrentRoute()"
+              (onCheckEmptyDataEvent)="onCheckEmptyData()"
+            >
+            </app-card-notification>
+        </ul>
+      </div>
+      <div [ngClass]="!isNotificationAllActive ? 'py-2' : 'h-0 opacity-0' " class="text-primary-main w-full text-center">
+        <button (click)="showNotificationAll()" class="hover:underline text-gray-500 font-semibold text-sm">{{ !isNotificationAllActive ? 'See More' : '' }}</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<app-loading *ngIf="isLoading"></app-loading>

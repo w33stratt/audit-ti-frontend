@@ -1,0 +1,15 @@
+:host ::ng-deep .multiselect-dropdown .dropdown-btn {
+    border-radius: 8px !important;
+    font-size: 14px;
+    min-height: 44px;
+    padding: 8px 40px 8px 10px !important;
+    line-height: 20px !important;
+    border: 1px #e5e7eb solid !important;
+}
+/* :host ::ng-deep .multiselect-dropdown {
+    background-color: #f1f5f9;
+} */
+:host ::ng-deep .selected-item {
+    max-width: none !important;
+    margin: 2px !important;
+}

@@ -1,0 +1,173 @@
+<div class="flex flex-col min-h-screen">
+    <div class="flex-1">
+        <app-headerbar></app-headerbar>
+
+        <div class="px-5 pt-5">
+            <div class="bg-white w-full shadow shadow-neutral-300 rounded-md px-5 pb-3.5 flex flex-col gap-2.5">
+                <div class="py-5 flex justify-between items-center">
+                    <div class="text-xl font-bold">Sub Classification</div>
+                    <div class="flex gap-3 items-center">
+                        <div class="border-e-2 flex items-center pr-3 relative">
+                            <span class="mr-4 font-semibold">Class :</span>
+                            <app-input-select 
+                                id="class"
+                                [abstractControl]="selectedClass"
+                            >
+                                <app-input-select-content *ngFor="let classififationItem of classificationData; let i = index"
+                                    [value]="classififationItem.name"
+                                    [title]="classififationItem.name"
+                                ></app-input-select-content>
+                            </app-input-select>
+                            <div *ngIf="selectedClass.value" (click)="resetFilter()" class="flex items-center pl-1">
+                                <svg width="20" height="20" class="text-red-500 cursor-pointer hover:text-red-700" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <path stroke="currentColor" fill="#ff8c8c" fill-rule="evenodd" clip-rule="evenodd" d="M10 18C14.4183 18 18 14.4183 18 10C18 5.58172 14.4183 2 10 2C5.58172 2 2 5.58172 2 10C2 14.4183 5.58172 18 10 18ZM8.70711 7.29289C8.31658 6.90237 7.68342 6.90237 7.29289 7.29289C6.90237 7.68342 6.90237 8.31658 7.29289 8.70711L8.58579 10L7.29289 11.2929C6.90237 11.6834 6.90237 12.3166 7.29289 12.7071C7.68342 13.0976 8.31658 13.0976 8.70711 12.7071L10 11.4142L11.2929 12.7071C11.6834 13.0976 12.3166 13.0976 12.7071 12.7071C13.0976 12.3166 13.0976 11.6834 12.7071 11.2929L11.4142 10L12.7071 8.70711C13.0976 8.31658 13.0976 7.68342 12.7071 7.29289C12.3166 6.90237 11.6834 6.90237 11.2929 7.29289L10 8.58579L8.70711 7.29289Z"/>
+                                </svg>
+                            </div>
+                        </div>
+                        <button (click)="showProgramSubclassificationModal('Create')" class="bg-sky-600 text-white px-5 h-11 rounded-md hover:bg-sky-500">
+                            <fa-icon [icon]="faPlus"></fa-icon>
+                            Add Sub Classification
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-1 gap-3">
+                    <div class="relative overflow-x-auto">
+                        <table class="w-full text-sm text-left text-gray-500">
+                            <thead class="text-xs text-gray-700 uppercase bg-[#F5F5F5]">
+                                <tr class="border-b-2">
+                                    <th nowrap="nowrap" scope="col" class="px-6 py-3 border w-0">
+                                        NO
+                                    </th>
+                                    <th nowrap="nowrap" scope="col" class="px-6 py-3 border w-0">
+                                        CLASSIFICATION
+                                    </th>
+                                    <th nowrap="nowrap" scope="col" class="px-6 py-3 border">
+                                        SUB CLASSIFICATION
+                                    </th>
+                                    <th nowrap="nowrap" scope="col" class="px-6 py-3 border w-0">
+                                        ACTIONS
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr *ngIf="subclassificationData?.length === 0">
+                                    <td class="px-6 py-4 text-center" colspan="9">
+                                        No data
+                                    </td>
+                                </tr>
+                                <tr *ngFor="let subclassificationItem of subclassificationData; let i = index" class="bg-white border-b-2">
+                                    <td class="px-6 py-4">
+                                        {{ i + 1 }}
+                                    </td>
+                                    <td class="px-6 py-4">
+                                        <div 
+                                            class="text-white px-4 py-1 rounded-full w-max"
+                                            [style.background-color]="subclassificationItem.FindingClass?.color"
+                                        >
+                                            {{ subclassificationItem.FindingClass?.name }}
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4">
+                                        <div 
+                                            class="text-white px-4 py-1 rounded-full w-max"
+                                            [style.background-color]="subclassificationItem.color"
+                                        >
+                                            {{ subclassificationItem.name }}
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4">
+                                        <div class="flex gap-1.5">
+                                            <span (click)="showProgramSubclassificationModal('Edit', subclassificationItem)" class="bg-slate-200 w-8 h-8 flex items-center justify-center rounded-md cursor-pointer border-2 hover:text-blue-400 hover:border-blue-200">
+                                                <fa-icon [icon]="faPencil"></fa-icon>
+                                            </span>
+                                            <span (click)="deleteProgramSubclassification(subclassificationItem.uniqueId)" class="bg-slate-200 w-8 h-8 flex items-center justify-center rounded-md cursor-pointer border-2 hover:text-red-400 hover:border-red-200">
+                                                <fa-icon [icon]="faTrash"></fa-icon>
+                                            </span>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <app-footer></app-footer>
+</div>
+
+<app-loading *ngIf="isLoading"></app-loading>
+
+<!-- Add Plan Modal -->
+<app-modal
+    *ngIf="isClassificationActive"
+    [title]="(actionType | titlecase) + ' Sub Classification'"
+>
+    <!-- Modal body -->
+    <app-modal-body>
+        <app-input-select 
+            id="class"
+            title="Classification"
+            [abstractControl]="subclassificationForm.controls['findingClassId']"
+            [isRequired]="true"
+        >
+            <app-input-select-content *ngFor="let classififationItem of classificationData; let i = index"
+                [value]="classififationItem.id"
+                [title]="classififationItem.name"
+            ></app-input-select-content>
+        </app-input-select>
+        <div class="grid grid-cols-2 gap-3">
+            <app-input-text
+                id="subclass"
+                title="Sub Classification"
+                placeholder="Sub Classification"
+                [abstractControl]="subclassificationForm.controls['name']"
+                [isRequired]="true"
+            >
+            </app-input-text>
+            <app-input-color
+                id="color"
+                title="Color"
+                placeholder="Color"
+                [abstractControl]="subclassificationForm.controls['color']"
+                [isRequired]="true"
+            >
+            </app-input-color>
+        </div>
+        <div *ngIf="subclassificationForm.value.name" class="flex space-x-2">
+            <span class="italic text-xs text-gray-500">*preview</span>
+            <div 
+                class="text-white px-4 py-1 rounded-full w-max"
+                [style.background-color]="subclassificationForm.value.color"
+            >
+                {{ subclassificationForm.value.name }}
+            </div>
+        </div>
+    </app-modal-body>
+    <!-- Modal footer -->
+    <app-modal-footer>
+        <button 
+            (click)="closeProgramSubclassificationModal()" 
+            type="button" 
+            class="text-white bg-red-600 hover:bg-red-500 rounded-md font-medium px-3 py-1 flex items-center justify-center gap-2"
+        >
+            <fa-icon [icon]="faXmark"></fa-icon>
+            Discard
+        </button>
+        <button 
+            (click)="onSubmitData()" 
+            type="button" 
+            class="text-white rounded-md font-medium px-3 py-1 flex items-center justify-center gap-2"
+            [class]="
+                subclassificationForm.invalid ?
+                    'bg-slate-300 pointer-events-none' : 
+                    'bg-blue-600 hover:bg-blue-500'
+            " 
+        >
+            Submit
+            <fa-icon [icon]="faAngleRight"></fa-icon>
+        </button>
+    </app-modal-footer>
+</app-modal>

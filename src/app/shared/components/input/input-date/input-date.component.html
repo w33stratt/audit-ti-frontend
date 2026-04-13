@@ -1,0 +1,11 @@
+<div>
+    <label class="block mb-2 text-sm font-medium text-gray-900">{{ title }} <span *ngIf="isRequired" class="text-red-600">*</span></label>
+    <input type="date" 
+        class="border h-11 text-sm rounded-lg focus:border-green-500 block w-full p-2.5" 
+        [ngClass]="{'bg-slate-100' : !isEnable}"
+        [name]="id" 
+        [formControl]="control"
+        [placeholder]="placeholder" 
+        [readonly]="!isEnable"
+    >
+</div>

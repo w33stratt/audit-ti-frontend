@@ -1,0 +1,9 @@
+<main class="flex flex-row h-full">
+    <!-- Main page -->
+    <app-sidebar (toggleExtendSideBar)="toggleExtendSideBar()" [isExtendSideBarActive]="isExtendSideBarActive"></app-sidebar>
+
+    <div [class]="isExtendSideBarActive ? 'ml-[260px]' : 'ml-16'" class="flex-auto grow min-h-screen bg-[#F5F5F5] transition-all">
+      <router-outlet></router-outlet>
+    </div>
+</main>
+  

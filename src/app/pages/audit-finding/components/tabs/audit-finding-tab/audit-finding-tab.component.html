@@ -1,0 +1,340 @@
+<div *ngIf="role !== 'AUDITEE'" class="px-5 pt-3 flex items-center gap-3">
+    <button 
+        (click)="onBtnFilter()" 
+        class="border border-sky-500 px-5 py-1 rounded-xl"
+        [class]="!status ? 'text-white bg-sky-500 pointer-events-none' : 'hover:bg-gray-100'"
+    >
+        All
+    </button>
+    <button 
+        (click)="onBtnFilter('UNDER_REVIEW')" 
+        class="border border-sky-500 px-5 py-1 rounded-xl"
+        [class]="status === 'UNDER_REVIEW' ? 'text-white bg-sky-500 pointer-events-none' : 'hover:bg-gray-100'"
+    >
+        Under Review
+    </button>
+    <button 
+        (click)="onBtnFilter('NEED_APPROVED')" 
+        class="border border-sky-500 px-5 py-1 rounded-xl hover:bg-gray-100"
+        [class]="status === 'NEED_APPROVED' ? 'text-white bg-sky-500 pointer-events-none' : 'hover:bg-gray-100'"
+    >
+        Need Approved
+    </button>
+</div>
+<div [class]="role !== 'AUDITEE' ? 'pt-3' : 'pt-5'" class="px-5 pb-5 flex justify-between items-center">
+    <div class="text-xl font-bold">Audit Finding</div>
+    <div class="flex gap-3 items-center">
+        <app-search
+            [filterList]="filterList"
+            [paginationForm]="paginationForm"
+            (getDataEvent)="getAuditFindingData($event)"
+        >
+        </app-search>
+
+        <button *ngIf="role === 'LEADER'" routerLink="create" class="bg-sky-600 text-white px-5 h-11 rounded-md hover:bg-sky-500">
+            <fa-icon [icon]="faPlus"></fa-icon>
+            Add Finding
+        </button>
+
+        <app-toggle-my-project
+            *ngIf="role === 'SUPERVISOR' || role === 'LEADER' || role === 'MEMBER'"
+            [abstractControl]="myProjectStatus"
+        >
+        </app-toggle-my-project>
+    </div>
+</div>
+<div class="grid grid-cols-1 px-5">
+    <div class="relative overflow-x-auto mb-5 scrollbar-horizontal">
+        <table class="w-full text-sm text-left text-gray-500">
+            <thead class="text-xs text-gray-700 uppercase bg-[#F5F5F5]">
+                <tr class="border-b-2">
+                    <th nowrap="nowrap" scope="col" class="px-6 py-3 border w-0">
+                        NO
+                    </th>
+                    <th nowrap="nowrap" scope="col" class="px-6 py-3 border">
+                        YEAR
+                        <span class="space-x-2 ml-6">
+                            <fa-icon (click)="onSorting('year', 'desc')" [ngClass]="{ 'text-green-500': fieldNameActive === 'year-desc' }" [icon]="faArrowDown" class="cursor-pointer"></fa-icon>
+                            <fa-icon (click)="onSorting('year', 'asc')" [ngClass]="{ 'text-green-500': fieldNameActive === 'year-asc' }" [icon]="faArrowUp" class="cursor-pointer"></fa-icon>
+                        </span>
+                    </th>
+                    <th nowrap="nowrap" scope="col" class="px-6 py-3 border min-w-[300px]">
+                        SUBJECT
+                        <span class="space-x-2 ml-6">
+                            <fa-icon (click)="onSorting('subject', 'desc')" [ngClass]="{ 'text-green-500': fieldNameActive === 'subject-desc' }" [icon]="faArrowDown" class="cursor-pointer"></fa-icon>
+                            <fa-icon (click)="onSorting('subject', 'asc')" [ngClass]="{ 'text-green-500': fieldNameActive === 'subject-asc' }" [icon]="faArrowUp" class="cursor-pointer"></fa-icon>
+                        </span>
+                    </th>
+                    <th nowrap="nowrap" scope="col" class="px-6 py-3 border">
+                        JUDUL TEMUAN
+                        <span class="space-x-2 ml-6">
+                            <fa-icon (click)="onSorting('title', 'desc')" [ngClass]="{ 'text-green-500': fieldNameActive === 'title-desc' }" [icon]="faArrowDown" class="cursor-pointer"></fa-icon>
+                            <fa-icon (click)="onSorting('title', 'asc')" [ngClass]="{ 'text-green-500': fieldNameActive === 'title-asc' }" [icon]="faArrowUp" class="cursor-pointer"></fa-icon>
+                        </span>
+                    </th>
+                    <th *ngIf="role !== 'AUDITEE'" nowrap="nowrap" scope="col" class="px-6 py-3 border">
+                        APPROVAL STATUS
+                        <span class="space-x-2 ml-6">
+                            <fa-icon (click)="onSorting('approvalStatus', 'desc')" [ngClass]="{ 'text-green-500': fieldNameActive === 'approvalStatus-desc' }" [icon]="faArrowDown" class="cursor-pointer"></fa-icon>
+                            <fa-icon (click)="onSorting('approvalStatus', 'asc')" [ngClass]="{ 'text-green-500': fieldNameActive === 'approvalStatus-asc' }" [icon]="faArrowUp" class="cursor-pointer"></fa-icon>
+                        </span>
+                    </th>
+                    <th nowrap="nowrap" scope="col" class="px-6 py-3 border">
+                        CLASSIFICATION
+                        <span class="space-x-2 ml-6">
+                            <fa-icon (click)="onSorting('classification name', 'desc')" [ngClass]="{ 'text-green-500': fieldNameActive === 'classification name-desc' }" [icon]="faArrowDown" class="cursor-pointer"></fa-icon>
+                            <fa-icon (click)="onSorting('classification name', 'asc')" [ngClass]="{ 'text-green-500': fieldNameActive === 'classification name-asc' }" [icon]="faArrowUp" class="cursor-pointer"></fa-icon>
+                        </span>
+                    </th>
+                    <th nowrap="nowrap" scope="col" class="px-6 py-3 border">
+                        SUB CLASSIFICATION
+                        <span class="space-x-2 ml-6">
+                            <fa-icon (click)="onSorting('sub classification name', 'desc')" [ngClass]="{ 'text-green-500': fieldNameActive === 'sub classification name-desc' }" [icon]="faArrowDown" class="cursor-pointer"></fa-icon>
+                            <fa-icon (click)="onSorting('sub classification name', 'asc')" [ngClass]="{ 'text-green-500': fieldNameActive === 'sub classification name-asc' }" [icon]="faArrowUp" class="cursor-pointer"></fa-icon>
+                        </span>
+                    </th>
+                    <th nowrap="nowrap" scope="col" class="px-6 py-3 border">
+                        OPEN
+                        <!-- <span class="space-x-2 ml-6">
+                            <fa-icon (click)="onSorting('open', 'desc')" [ngClass]="{ 'text-green-500': fieldNameActive === 'open-desc' }" [icon]="faArrowDown" class="cursor-pointer"></fa-icon>
+                            <fa-icon (click)="onSorting('open', 'asc')" [ngClass]="{ 'text-green-500': fieldNameActive === 'open-asc' }" [icon]="faArrowUp" class="cursor-pointer"></fa-icon>
+                        </span> -->
+                    </th>
+                    <th nowrap="nowrap" scope="col" class="px-6 py-3 border">
+                        CLOSED
+                        <!-- <span class="space-x-2 ml-6">
+                            <fa-icon (click)="onSorting('close', 'desc')" [ngClass]="{ 'text-green-500': fieldNameActive === 'close-desc' }" [icon]="faArrowDown" class="cursor-pointer"></fa-icon>
+                            <fa-icon (click)="onSorting('close', 'asc')" [ngClass]="{ 'text-green-500': fieldNameActive === 'close-asc' }" [icon]="faArrowUp" class="cursor-pointer"></fa-icon>
+                        </span> -->
+                    </th>
+                    <th nowrap="nowrap" scope="col" class="px-6 py-3 border">
+                        VALUE
+                        <span class="space-x-2 ml-6">
+                            <fa-icon (click)="onSorting('value', 'desc')" [ngClass]="{ 'text-green-500': fieldNameActive === 'value-desc' }" [icon]="faArrowDown" class="cursor-pointer"></fa-icon>
+                            <fa-icon (click)="onSorting('value', 'asc')" [ngClass]="{ 'text-green-500': fieldNameActive === 'value-asc' }" [icon]="faArrowUp" class="cursor-pointer"></fa-icon>
+                        </span>
+                    </th>
+                    <th *ngIf="role !== 'AUDITEE'" nowrap="nowrap" scope="col" class="px-6 py-3 border">
+                        REALIZATION VALUE
+                        <span class="space-x-2 ml-6">
+                            <fa-icon (click)="onSorting('realizationValue', 'desc')" [ngClass]="{ 'text-green-500': fieldNameActive === 'realizationValue-desc' }" [icon]="faArrowDown" class="cursor-pointer"></fa-icon>
+                            <fa-icon (click)="onSorting('realizationValue', 'asc')" [ngClass]="{ 'text-green-500': fieldNameActive === 'realizationValue-asc' }" [icon]="faArrowUp" class="cursor-pointer"></fa-icon>
+                        </span>
+                    </th>
+                    <th nowrap="nowrap" scope="col" class="px-6 py-3 border">
+                        AUDITEE DINAS
+                        <span class="space-x-2 ml-6">
+                            <fa-icon (click)="onSorting('auditee name', 'desc')" [ngClass]="{ 'text-green-500': fieldNameActive === 'auditee name-desc' }" [icon]="faArrowDown" class="cursor-pointer"></fa-icon>
+                            <fa-icon (click)="onSorting('auditee name', 'asc')" [ngClass]="{ 'text-green-500': fieldNameActive === 'auditee name-asc' }" [icon]="faArrowUp" class="cursor-pointer"></fa-icon>
+                        </span>
+                    </th>
+                    <th nowrap="nowrap" scope="col" class="px-6 py-3 border">
+                        AUDITEE PERSON
+                    </th> 
+                    <th nowrap="nowrap" scope="col" class="px-6 py-3 border">
+                        TARGET DATE
+                        <span class="space-x-2 ml-6">
+                            <fa-icon (click)="onSorting('OKE', 'desc')" [ngClass]="{ 'text-green-500': fieldNameActive === 'OKE-desc' }" [icon]="faArrowDown" class="cursor-pointer"></fa-icon>
+                            <fa-icon (click)="onSorting('OKE', 'asc')" [ngClass]="{ 'text-green-500': fieldNameActive === 'OKE-asc' }" [icon]="faArrowUp" class="cursor-pointer"></fa-icon>
+                        </span>
+                    </th>
+                    <th nowrap="nowrap" scope="col" class="px-6 py-3 border">
+                        STATUS
+                        <span class="space-x-2 ml-6">
+                            <fa-icon (click)="onSorting('status', 'desc')" [ngClass]="{ 'text-green-500': fieldNameActive === 'status-desc' }" [icon]="faArrowDown" class="cursor-pointer"></fa-icon>
+                            <fa-icon (click)="onSorting('status', 'asc')" [ngClass]="{ 'text-green-500': fieldNameActive === 'status-asc' }" [icon]="faArrowUp" class="cursor-pointer"></fa-icon>
+                        </span>
+                    </th>
+                    <th nowrap="nowrap" scope="col" class="px-6 py-3 border min-w-[400px]">
+                        LAST PROGRESS
+                    </th>
+                    <th nowrap="nowrap" scope="col" class="px-6 py-3 border w-0">
+                        ACTIONS
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngIf="auditFindingData?.length === 0">
+                    <td class="px-6 py-4 text-center" colspan="17">
+                        No data
+                    </td>
+                </tr>
+                <tr *ngFor="let auditFindingItem of auditFindingData; let i = index" class="bg-white border-b-2">
+                    <td class="px-6 py-4">
+                        {{ rowsPerPage * (meta.currentPage - 1) + i + 1 }}
+                    </td>
+                    <td class="px-6 py-4">
+                        {{ auditFindingItem.temporaryFindings.programs.summaries.plans.year }}
+                    </td>
+                    <td class="px-6 py-4">
+                        {{ auditFindingItem.temporaryFindings.programs.summaries.plans.subject }}
+                    </td>
+                    <td class="px-6 py-4">
+                        {{ auditFindingItem.temporaryFindings.title }}
+                    </td>
+                    <td *ngIf="role !== 'AUDITEE'" class="px-6 py-4">
+                        <div 
+                            class="text-white px-4 py-1 rounded-full w-max"
+                            [ngClass]="{
+                                'bg-[#2b389c]': auditFindingItem.approvalStatus === 'UNDER_REVIEW_SPV',
+                                'bg-gray-700': auditFindingItem.approvalStatus === 'NEED_UPDATE_BY_LEAD',
+                                'bg-red-500': auditFindingItem.approvalStatus === 'REJECTED',
+                                'bg-cyan-500': auditFindingItem.approvalStatus === 'WAITING_OF_APPROVAL',
+                                'bg-[#10b981]': auditFindingItem.approvalStatus === 'APPROVED'
+                            }"
+                        >
+                            {{ auditFindingItem.approvalStatus | removeSpecialCharacter }}
+                            <fa-icon 
+                                *ngIf="
+                                    auditFindingItem.approvalStatus === 'NEED_UPDATE_BY_LEAD' ||
+                                    auditFindingItem.approvalStatus === 'REJECTED'
+                                "
+                                (click)="showReasonOfRejectModal(auditFindingItem.reasonsRejection)"
+                                [icon]="faInfoCircle" 
+                                class="ml-2 cursor-pointer"
+                            >
+                            </fa-icon>
+                        </div>
+
+                    </td>
+                    <td class="px-6 py-4">
+                        <div 
+                            class="text-white px-4 py-1 rounded-full w-max"
+                            [style.background-color]="auditFindingItem.temporaryFindings.findingClass.color"
+                        >
+                            {{ auditFindingItem.temporaryFindings.findingClass.name }}
+                        </div>
+                    </td>
+                    <td class="px-6 py-4">
+                        <div 
+                            class="text-white px-4 py-1 rounded-full w-max"
+                            [style.background-color]="auditFindingItem.temporaryFindings.subFindingClass.color"
+                        >
+                            {{ auditFindingItem.temporaryFindings.subFindingClass.name }}
+                        </div>
+                    </td>
+                    <td class="px-6 py-4">
+                        {{ auditFindingItem.openRecommendations }}
+                    </td>
+                    <td class="px-6 py-4">
+                        {{ auditFindingItem.closeRecommendations }}
+                    </td>
+                    <td class="px-6 py-4">
+                        {{ auditFindingItem.temporaryFindings.value | currency:(auditFindingItem.temporaryFindings.currency + ' '):'symbol' }}
+                    </td>
+                    <td *ngIf="role !== 'AUDITEE'" class="px-6 py-4">
+                        {{ auditFindingItem.realizationValue | currency:(auditFindingItem.temporaryFindings.currency + ' '):'symbol' }}
+                    </td>
+                    <td class="px-6 py-4">
+                        {{ auditFindingItem.temporaryFindings.auditees.dinas }}
+                    </td>
+                    <td class="px-6 py-4">
+                        <div class="flex w-max gap-2">
+                            <span class="rounded-full flex w-fit">
+                                <img class="w-9 h-9 rounded-full my-auto" [src]="auditFindingItem.auditeePerson.picture" alt="user photo">
+                            </span>
+                            <span class="flex flex-col">
+                                <div class="text-black">{{ auditFindingItem.auditeePerson.name }}</div>
+                                <div class="text-neutral-400 text-xs">{{ auditFindingItem.auditeePerson.email }}</div>
+                            </span>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4">
+                        {{ auditFindingItem.targetDate | date: 'dd MMMM yyyy' }}
+                    </td>
+                    <td class="px-6 py-4">
+                        <div 
+                            class="text-white px-4 py-1 rounded-full w-max"
+                            [ngClass]="{
+                                'bg-[#eab308]': auditFindingItem.status === 'OPEN',
+                                'bg-lime-600 ': auditFindingItem.status === 'CLOSED'
+                            }"
+                        >
+                            {{ auditFindingItem.status }}
+                        </div>
+                    </td>
+                    <td class="px-6 py-4">
+                        {{ auditFindingItem.progresses.length ? auditFindingItem.progresses[0].description : '' }}
+                    </td>
+                    <td class="px-6 py-4">
+                        <div class="flex gap-1.5">
+                            <app-tooltip name="Reminder" *ngIf="auditFindingItem.createdBy === userInfo.personalNumber">
+                                <span (click)="sendEmailNotification(auditFindingItem.uniqueId)" class="bg-slate-200 w-8 h-8 flex items-center justify-center rounded-md cursor-pointer border-2 hover:text-amber-400 hover:border-amber-200">
+                                    <fa-icon [icon]="faBell"></fa-icon>
+                                </span>
+                            </app-tooltip>
+                            <app-tooltip name="Detail">
+                                <span [routerLink]="'detail-finding/' + auditFindingItem.uniqueId" class="bg-slate-200 w-8 h-8 flex items-center justify-center rounded-md cursor-pointer border-2 hover:text-green-400 hover:border-green-200">
+                                    <fa-icon [icon]="faEye"></fa-icon>
+                                </span>
+                            </app-tooltip>
+                            <app-tooltip 
+                                *ngIf="(
+                                    (auditFindingItem.createdBy === userInfo.personalNumber && auditFindingItem.approvalStatus === 'NEED_UPDATE_BY_LEAD') || 
+                                    (auditFindingItem.temporaryFindings.programs.summaries.createdBy === userInfo.personalNumber && (
+                                        auditFindingItem.approvalStatus === 'UNDER_REVIEW_SPV' || auditFindingItem.approvalStatus === 'REJECTED' || auditFindingItem.approvalStatus === 'APPROVED'
+                                    )) ||
+                                    (role === 'CAE' && auditFindingItem.approvalStatus === 'WAITING_OF_APPROVAL') ||
+                                    (auditFindingItem.auditeePerson.personalNum === userInfo.personalNumber) ||
+                                    role === 'AUDITEE'
+                                ) && auditFindingItem.status === 'OPEN'" 
+                                name="Edit"
+                            >
+                                <span 
+                                    [routerLink]="'edit-finding/' + auditFindingItem.uniqueId" 
+                                    class="bg-slate-200 w-8 h-8 flex items-center justify-center rounded-md cursor-pointer border-2 hover:text-blue-400 hover:border-blue-200"
+                                >
+                                    <fa-icon [icon]="faPencil"></fa-icon>
+                                </span>
+                            </app-tooltip>
+                            <app-tooltip name="Delete" *ngIf="auditFindingItem.createdBy === userInfo.personalNumber">
+                                <span (click)="deleteAuditFinding(auditFindingItem.uniqueId)" class="bg-slate-200 w-8 h-8 flex items-center justify-center rounded-md cursor-pointer border-2 hover:text-red-400 hover:border-red-200">
+                                    <fa-icon [icon]="faTrash"></fa-icon>
+                                </span>
+                            </app-tooltip>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <app-pagination
+        *ngIf="auditFindingData?.length !== 0"
+        [meta]="meta"
+        [filterObject]="filterObject"
+        (getDataEvent)="updatePagination($event)"
+    >
+    </app-pagination>
+</div>
+
+<app-loading *ngIf="isLoading"></app-loading>
+
+<!-- Reason Modal -->
+<app-modal
+    *ngIf="isReasonOfRejectModalActive"
+    title="Reason of reject"
+>
+<!-- Modal body -->
+    <app-modal-body>
+        <app-input-textarea
+            id="reason"
+            title="Reason of Reject"
+            placeholder="Reason of Reject"
+            [abstractControl]="reasonOfReject"
+            [isEnable]="false"
+        >
+        </app-input-textarea>
+    </app-modal-body>
+    <!-- Modal footer -->
+    <app-modal-footer>
+        <button 
+            (click)="closeReasonOfRejectModal()" 
+            type="button" 
+            class="text-white bg-red-600 hover:bg-red-500 rounded-md font-medium px-3 py-1 flex items-center justify-center gap-2"
+        >
+            <fa-icon [icon]="faXmark"></fa-icon>
+            Close
+        </button>
+    </app-modal-footer>
+</app-modal>

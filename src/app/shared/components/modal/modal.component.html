@@ -1,0 +1,15 @@
+<!-- Modal -->
+<div class="fixed top-0 left-0 right-0 z-50 w-full p-4 overflow-x-hidden overflow-y-auto md:inset-0 h-[calc(100%-1rem)] md:h-full bg-gray-800 bg-opacity-30 justify-center items-start flex">
+    <div @fadeSlideTop class="relative w-full h-full max-w-2xl md:h-auto">
+        <!-- Modal content -->
+        <div class="relative bg-white rounded-lg shadow">
+            <!-- Modal header -->
+            <div class="p-4 border-b rounded-t">
+                <h3 class="text-xl font-semibold text-gray-900">
+                    {{ title }}
+                </h3>
+            </div>
+            <ng-content></ng-content>
+        </div>
+    </div>
+</div>

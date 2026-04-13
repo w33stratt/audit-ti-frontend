@@ -1,0 +1,130 @@
+<div class="px-5 py-5 flex justify-between items-center">
+    <div class="text-xl font-bold">Audit Progress</div>
+    <div class="flex gap-3 items-center">
+        <app-search
+            [filterList]="filterList"
+            [paginationForm]="paginationForm"
+            [isShowYear]="false"
+            (getDataEvent)="getAuditProgressData($event)"
+        >
+        </app-search>
+
+        <app-toggle-my-project
+            *ngIf="role === 'SUPERVISOR' || role === 'LEADER' || role === 'MEMBER'"
+            [abstractControl]="myProjectStatus"
+        >
+        </app-toggle-my-project>
+    </div>
+</div>
+<div class="grid grid-cols-1 px-5">
+    <div class="relative overflow-x-auto mb-5 scrollbar-horizontal">
+        <table class="w-full text-sm text-left text-gray-500">
+            <thead class="text-xs text-gray-700 uppercase bg-[#F5F5F5]">
+                <tr class="border-b-2">
+                    <th nowrap="nowrap" scope="col" class="px-6 py-3 border w-0">
+                        NO
+                    </th>
+                    <th nowrap="nowrap" scope="col" class="px-6 py-3 border min-w-[130px]">
+                        DATE
+                    </th>
+                    <th nowrap="nowrap" scope="col" class="px-6 py-3 border min-w-[200px]">
+                        SUBJECT
+                    </th>
+                    <th nowrap="nowrap" scope="col" class="px-6 py-3 border">
+                        JUDUL TEMUAN
+                    </th>
+                    <th nowrap="nowrap" scope="col" class="px-6 py-3 border">
+                        DINAS
+                    </th>
+                    <th nowrap="nowrap" scope="col" class="px-6 py-3 border">
+                        RECOMMENDATION
+                    </th>
+                    <th nowrap="nowrap" scope="col" class="px-6 py-3 border">
+                        PROGRESS UPDATE
+                    </th>
+                    <th nowrap="nowrap" scope="col" class="px-6 py-3 border min-w-[150px]">
+                        NAME
+                    </th>
+                    <th nowrap="nowrap" scope="col" class="px-6 py-3 border min-w-[150px]">
+                        POSITION
+                    </th>
+                    <th nowrap="nowrap" scope="col" class="px-6 py-3 border">
+                        STATUS
+                    </th>
+                    <th nowrap="nowrap" scope="col" class="px-6 py-3 border">
+                        MEDIA
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngIf="auditProgressData?.length === 0">
+                    <td class="px-6 py-4 text-center" colspan="11">
+                        No data
+                    </td>
+                </tr>
+                <tr *ngFor="let auditProgressItem of auditProgressData; let i = index" class="bg-white border-b-2">
+                    <td class="px-6 py-4">
+                        {{ rowsPerPage * (meta.currentPage - 1) + i + 1 }}
+                    </td>
+                    <td class="px-6 py-4">
+                        {{ auditProgressItem.createdAt | date: 'dd MMMM yyyy' }}
+                    </td>
+                    <td class="px-6 py-4">
+                        {{ auditProgressItem.findings.temporaryFindings.programs.summaries.subject }}
+                    </td>
+                    <td class="px-6 py-4">
+                        {{ auditProgressItem.findings.temporaryFindings.title }}
+                    </td>
+                    <td class="px-6 py-4">
+                        {{ auditProgressItem.personalVp.dinas }}
+                        <!-- <div class="flex w-max gap-2">
+                            <span class="rounded-full flex w-fit">
+                                <img class="w-9 h-9 rounded-full my-auto" [src]="auditProgressItem.personalVp.personalImage" alt="user photo">
+                            </span>
+                            <span class="flex flex-col">
+                                <div class="text-black">{{ auditProgressItem.personalVp.personalName }}</div>
+                                <div class="text-neutral-400 text-xs">{{ auditProgressItem.personalVp.personalEmail }}</div>
+                            </span>
+                        </div> -->
+                    </td>
+                    <td class="px-6 py-4">
+                        {{ auditProgressItem.recommendation }}
+                    </td>
+                    <td class="px-6 py-4">
+                        {{ auditProgressItem.description }}
+                    </td>
+                    <td class="px-6 py-4">
+                        {{ auditProgressItem.name }}
+                    </td>
+                    <td class="px-6 py-4">
+                        {{ auditProgressItem.position }}
+                    </td>
+                    <td class="px-6 py-4">
+                        <div 
+                            class="text-white px-4 py-1 rounded-full w-max"
+                            [ngClass]="{
+                                'bg-gray-800': auditProgressItem.status === 'CLOSED',
+                                'bg-yellow-500': auditProgressItem.status === 'UNDER_REVIEW'
+                            }"
+                        >
+                            {{ auditProgressItem.status | removeSpecialCharacter }}
+                        </div>
+                    </td>
+                    <td class="px-6 py-4">
+                        {{ auditProgressItem.mediaType.name }}
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    
+    <app-pagination
+        *ngIf="auditProgressData?.length !== 0"
+        [meta]="meta"
+        [filterObject]="filterObject"
+        (getDataEvent)="updatePagination($event)"
+    >
+    </app-pagination>
+</div>
+
+<app-loading *ngIf="isLoading"></app-loading>

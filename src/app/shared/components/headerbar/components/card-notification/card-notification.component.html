@@ -1,0 +1,22 @@
+<li 
+  (click)="viewNotification()" 
+  [ngClass]="data.content.isViewed ? 'hover:bg-dbx-blue-100 bg-dbx-neutral-50' : 'hover:bg-green-100 font-bold bg-gradient-to-r from-green-100'" 
+  class="flex items-center duration-200 rounded-lg py-2 my-1 justify-between cursor-pointer"
+>
+  <div class="flex items-center">
+    <div class="my-auto">
+      <button type="button" class="w-10 h-10 mx-3 text-sm rounded-full md:mr-0 " id="user-menu-button" aria-expanded="false" data-dropdown-placement="bottom">
+        <img 
+          class="rounded-full my-auto" 
+          [src]="cardAvatar" 
+          alt="No Avatar"
+          (error)="cardAvatar = '../../../assets/images/avatar_3.png'"
+        >
+      </button>
+    </div>
+    <div class="flex flex-col mx-4">
+      <span class="text-[ #0A0A0A] text-sm">{{ data.content.message }}</span>
+      <span class="text-xs text-[#9E9E9E]">{{ data.content.createdAt | date: 'dd MMM yyyy HH:mm' }}</span>
+    </div>
+  </div>
+</li>
